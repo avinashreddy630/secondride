@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ seller.full_name }} — Seller Profile — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="framed-panel seller-hero-card">
+        <div class="profile-header">
+          <div class="profile-identity">
+            {% if seller.profile_photo %}
+              <img
+                src="{{ seller.profile_photo.url }}"
+                alt="{{ seller.full_name }}"
+                class="avatar-circle avatar-img"
+              >
+            {% else %}
+              <div class="avatar-circle" aria-hidden="true">{{ seller.initials }}</div>
+            {% endif %}
+
+            <div>
+              <h1 class="profile-name">{{ seller.full_name }}</h1>
+              <p class="profile-location">
+                {{ seller.location_display }} · Member since {{ seller.created_at|date:"F Y" }}
+              </p>
+              {% if seller.is_seller_verified %}
+                <span class="status-pill status-pill--verified">Phone Verified Seller</span>
+              {% else %}
+                <span class="status-pill status-pill--pending">Verification pending</span>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if seller.is_seller_verified %}
+            {% include "partials/_verified_stamp.html" with verified=True size="md" %}
+          {% endif %}
+        </div>
+
+        <div class="safety-strip" role="note">
+          <span aria-hidden="true">&#9888;</span>
+          <span>{{ safety_notice }}</span>
+        </div>
+      </div>
+
+      <div class="section" style="padding-bottom: 0;">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Active listings</h2>
+            <p class="section-subtitle">Vehicles listed by {{ seller.full_name }}.</p>
+          </div>
+        </div>
+
+        {% if active_listings %}
+          <div class="card-grid">
+            {# Populated in Phase 2 #}
+          </div>
+        {% else %}
+          <div class="empty-state-card">
+            <h3>No active listings yet</h3>
+            <p style="color: var(--color-text-muted); margin-bottom: var(--space-3);">
+              {{ seller.full_name }} does not have any active bike or car listings right now.
+            </p>
+            <a class="btn btn-secondary btn-sm" href="{% url 'core:browse' %}">Browse all vehicles</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

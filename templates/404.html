@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found (404) — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container center-card-wrap">
+    <div class="framed-panel">
+      <div class="error-code">404</div>
+      <h1>This page took a wrong turn.</h1>
+      <p style="color: var(--color-text-muted); margin-bottom: var(--space-4);">
+        The bike, car, or page you were looking for isn't here. It may have been moved or sold.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'core:home' %}">Return to SecondRide</a>
+        <a class="btn btn-secondary" href="{% url 'core:browse' %}">Browse vehicles</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

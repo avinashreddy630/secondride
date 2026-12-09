@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container auth-wrap">
+    <div class="auth-card auth-card--narrow">
+      <span class="hero-eyebrow">Welcome back</span>
+      <h1 class="auth-title">Sign in to SecondRide</h1>
+      <p class="auth-subtitle">Use your email address and password to access your account.</p>
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          {% for error in form.non_field_errors %}
+            <p style="margin: 0;">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="form-stack" novalidate>
+        {% csrf_token %}
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+
+      <div class="auth-links-row">
+        <a href="{% url 'accounts:password_reset' %}">Forgot your password?</a>
+        <a href="{% url 'accounts:signup' %}">Create an account</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

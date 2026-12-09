@@ -1,0 +1,21 @@
+{% if messages %}
+  <div class="container messages-region" aria-live="polite">
+    <ul class="message-list">
+      {% for message in messages %}
+        <li
+          class="message-banner {% if message.tags %}message-banner--{{ message.tags }}{% endif %}"
+          role="status"
+          data-message-item
+        >
+          <span>{{ message }}</span>
+          <button
+            type="button"
+            class="message-close"
+            data-dismiss-message
+            aria-label="Dismiss notification"
+          >&times;</button>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}

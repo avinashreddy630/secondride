@@ -1,0 +1,48 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-link" style="margin-bottom: 0.75rem;">
+          <span class="brand-seal" aria-hidden="true">S</span>
+          <span class="brand-text">
+            <span class="brand-name">SecondRide</span>
+            <span class="brand-tagline">India's Direct Used Vehicle Marketplace</span>
+          </span>
+        </div>
+        <p style="color: var(--color-text-muted); font-size: 0.92rem; max-width: 38ch;">
+          Used bikes and cars from verified sellers across every Indian state and union territory.
+          Private in-site messaging keeps your phone number safe.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">Marketplace</h2>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:browse' %}">Browse bikes &amp; cars</a></li>
+          <li><a href="{% url 'core:sell' %}">Sell a vehicle</a></li>
+          <li><a href="{% url 'core:home' %}#how-it-works">How it works</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">Trust &amp; Safety</h2>
+        <ul class="footer-links">
+          <li><a href="{% url 'core:home' %}#built-to-be-trusted">Built to be trusted</a></li>
+          {% if request.user.is_authenticated %}
+            <li><a href="{% url 'accounts:profile' %}">Account &amp; verification</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Account &amp; verification</a></li>
+          {% endif %}
+        </ul>
+        <p style="margin-top: 0.75rem; font-size: 0.85rem; font-weight: 600; color: var(--color-warning-text);">
+          {{ safety_notice }}
+        </p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 SecondRide. Built for India.</span>
+      <span>Current location: {{ current_location.label }}</span>
+    </div>
+  </div>
+</footer>

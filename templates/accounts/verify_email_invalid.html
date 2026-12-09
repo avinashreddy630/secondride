@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Invalid Verification Link — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container center-card-wrap">
+    <div class="framed-panel">
+      <span class="hero-eyebrow">Email Verification</span>
+      <h1>Verification link expired or invalid</h1>
+      <p style="color: var(--color-text-muted); margin-bottom: var(--space-4);">
+        This email verification link is no longer valid. Sign in to your account and request a fresh link.
+      </p>
+      <div class="hero-actions">
+        {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:resend_verification_email' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">Resend verification email</button>
+          </form>
+          <a class="btn btn-secondary" href="{% url 'accounts:profile' %}">Go to profile</a>
+        {% else %}
+          <a class="btn btn-primary" href="{% url 'accounts:login' %}">Sign in</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

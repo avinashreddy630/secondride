@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container profile-layout">
+      <div class="framed-panel profile-main-card">
+        <div class="profile-header">
+          <div class="profile-identity">
+            {% if request.user.profile_photo %}
+              <img
+                src="{{ request.user.profile_photo.url }}"
+                alt="{{ request.user.full_name }}"
+                class="avatar-circle avatar-img"
+              >
+            {% else %}
+              <div class="avatar-circle" aria-hidden="true">{{ request.user.initials }}</div>
+            {% endif %}
+
+            <div>
+              <h1 class="profile-name">{{ request.user.full_name }}</h1>
+              <p class="profile-location">
+                {{ request.user.location_display }} · Member since {{ request.user.created_at|date:"M Y" }}
+              </p>
+            </div>
+          </div>
+
+          {% if request.user.is_seller_verified %}
+            {% include "partials/_verified_stamp.html" with verified=True size="md" %}
+          {% endif %}
+        </div>
+
+        <div class="profile-meta-grid">
+          <div class="profile-meta-item">
+            <div class="profile-meta-label">Email address</div>
+            <div class="profile-meta-value">{{ request.user.email }}</div>
+            <div class="profile-meta-status">
+              {% if request.user.is_email_verified %}
+                <span class="status-pill status-pill--verified">Email verified</span>
+              {% else %}
+                <span class="status-pill status-pill--pending">Email not verified</span>
+                <form method="post" action="{% url 'accounts:resend_verification_email' %}" style="display: inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-ghost btn-sm">Send link</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="profile-meta-item">
+            <div class="profile-meta-label">Mobile number</div>
+            <div class="profile-meta-value">{{ request.user.phone }}</div>
+            <div class="profile-meta-status">
+              {% if request.user.is_phone_verified %}
+                <span class="status-pill status-pill--verified">Phone &amp; Seller verified</span>
+              {% else %}
+                <span class="status-pill status-pill--pending">Phone not verified</span>
+                <a class="btn btn-primary btn-sm" href="{% url 'accounts:verify_phone' %}">Verify OTP</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-actions" style="margin-top: var(--space-5);">
+          <a class="btn btn-primary" href="{% url 'accounts:edit_profile' %}">Edit profile</a>
+          <a class="btn btn-secondary" href="{% url 'accounts:password_change' %}">Change password</a>
+          <a class="btn btn-ghost" href="{% url 'accounts:seller_profile' request.user.pk %}">
+            View public seller profile
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

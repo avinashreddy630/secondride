@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% load currency %}
+
+{% block title %}SecondRide — Buy &amp; Sell Used Bikes and Cars Across India{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="container hero-card">
+      <div>
+        <span class="hero-eyebrow">All India · Bikes &amp; Cars · Verified Sellers</span>
+        <h1 class="hero-title">Find your next trusted bike or car across India.</h1>
+        <p class="hero-lead">
+          Browse used two-wheelers and four-wheelers directly from verified owners in your state or
+          anywhere in India. Message sellers privately inside SecondRide without exposing your phone number.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="{% url 'core:browse' %}">Browse vehicles</a>
+          <a class="btn btn-secondary" href="{% url 'core:sell' %}">Sell a vehicle</a>
+        </div>
+
+        <div class="safety-strip" role="note" aria-label="Buyer safety reminder">
+          <span aria-hidden="true">&#9888;</span>
+          <span>{{ safety_notice }}</span>
+        </div>
+      </div>
+
+      <form class="filter-bar" method="get" action="{% url 'core:browse' %}" aria-label="Quick vehicle search">
+        <div class="filter-grid">
+          <div class="form-field">
+            <label class="form-label" for="hero-vehicle-type">Vehicle type</label>
+            <select id="hero-vehicle-type" name="vehicle_type" class="form-control">
+              <option value="">All Bikes &amp; Cars</option>
+              <option value="bike">Bike</option>
+              <option value="car">Car</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="hero-state">State / Union Territory</label>
+            <select
+              id="hero-state"
+              name="state"
+              class="form-control"
+              data-state-select
+              data-cities-url="{% url 'core:city_list' %}"
+            >
+              <option value="">All India</option>
+              {% for state in location_states %}
+                <option value="{{ state.pk }}" {% if current_location.state and current_location.state.pk == state.pk %}selected{% endif %}>
+                  {{ state.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="hero-city">City</label>
+            <select
+              id="hero-city"
+              name="city"
+              class="form-control"
+              data-city-select
+              data-empty-label="All cities in state"
+              {% if not current_location.state %}disabled{% endif %}
+            >
+              <option value="">All cities in state</option>
+              {% for city in location_cities %}
+                <option value="{{ city.pk }}" {% if current_location.city and current_location.city.pk == city.pk %}selected{% endif %}>
+                  {{ city.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="hero-query">Make, model, or keyword</label>
+            <input
+              id="hero-query"
+              name="q"
+              type="search"
+              class="form-control"
+              placeholder="e.g. Swift, Classic 350, Activa"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-primary">Search rides</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="featured-heading">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 id="featured-heading" class="section-title">Featured listings preview</h2>
+          <p class="section-subtitle">
+            Showing layout preview for <strong>{{ current_location.label }}</strong>. Live listings arrive in Phase 2.
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{% url 'core:browse' %}">View all listings</a>
+      </div>
+
+      <div class="card-grid">
+        {% for item in preview_listings %}
+          <article class="listing-card">
+            <div class="listing-photo-frame">
+              <div class="listing-photo-placeholder">
+                <span class="listing-photo-type">{{ item.vehicle_type }}</span>
+                <p style="margin: 0; font-size: 0.9rem;">Framed vehicle photo</p>
+              </div>
+              {% if item.verified_seller %}
+                <div class="verified-seal" aria-label="Verified seller">
+                  <span class="verified-seal-check" aria-hidden="true">&#10003;</span>
+                  <span>Verified<br>Seller</span>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="listing-body">
+              <div class="listing-price-row">
+                <span class="listing-price">{{ item.price|inr }}</span>
+                <span class="listing-price-lakh">{{ item.price|inr_lakh }}</span>
+              </div>
+
+              <h3 class="listing-title">{{ item.title }}</h3>
+
+              <div class="listing-specs">
+                <span class="spec-chip">{{ item.year }}</span>
+                <span class="spec-chip">{{ item.km_driven }}</span>
+                <span class="spec-chip">{{ item.fuel }}</span>
+                <span class="spec-chip">{{ item.transmission }}</span>
+              </div>
+
+              <div class="listing-meta">
+                <span>{{ item.location_hint }}</span>
+                <span>{{ item.badge }}</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section surface-band" aria-labelledby="how-heading">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 id="how-heading" class="section-title">How SecondRide works</h2>
+          <p class="section-subtitle">Three straightforward steps from discovery to handover.</p>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <article class="step-card">
+          <div class="step-number" aria-hidden="true">1</div>
+          <h3>Search across India</h3>
+          <p>
+            Start with All India or pick any State and City. Filter by Bike or Car, price in INR,
+            year, fuel type, and kilometres driven.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-number" aria-hidden="true">2</div>
+          <h3>Chat privately inside the site</h3>
+          <p>
+            Message verified sellers directly inside SecondRide. Phone numbers stay private so
+            neither buyers nor sellers deal with spam calls.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <div class="step-number" aria-hidden="true">3</div>
+          <h3>Inspect first, then pay</h3>
+          <p>
+            Meet in a safe public spot, inspect the RC, service history, and vehicle condition in
+            person before paying a single rupee.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="built-to-be-trusted" class="section" aria-labelledby="trust-heading">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 id="trust-heading" class="section-title">Built to be trusted</h2>
+          <p class="section-subtitle">Designed for clarity, privacy, and safe local inspections.</p>
+        </div>
+      </div>
+
+      <div class="trust-grid">
+        <article class="trust-card">
+          <span class="trust-badge">Verified Seller Seal</span>
+          <h3>Account &amp; seller checks</h3>
+          <p>
+            Sellers earn the round Verified Seller stamp after completing account verification,
+            helping serious buyers spot authentic listings quickly.
+          </p>
+        </article>
+
+        <article class="trust-card">
+          <span class="trust-badge">Privacy First</span>
+          <h3>Phone numbers stay private</h3>
+          <p>
+            Every inquiry happens through SecondRide's built-in chat thread. Your personal phone
+            number is never exposed on public listing pages.
+          </p>
+        </article>
+
+        <article class="trust-card">
+          <span class="trust-badge">All India Coverage</span>
+          <h3>Every state and union territory</h3>
+          <p>
+            From metro hubs to smaller towns, SecondRide supports all 28 states and 8 union
+            territories with State, City, and optional Area locations.
+          </p>
+        </article>
+
+        <article class="trust-card">
+          <span class="trust-badge">Safety Pledge</span>
+          <h3>{{ safety_notice }}</h3>
+          <p>
+            We remind buyers on every listing and chat thread never to send token money or advance
+            deposits before physically inspecting the vehicle and documents.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+{% endblock %}

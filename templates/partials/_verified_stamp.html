@@ -1,0 +1,10 @@
+{% if verified %}
+  <span
+    class="verified-seal {% if size == 'sm' %}verified-seal--sm{% elif size == 'md' %}verified-seal--md{% endif %}"
+    aria-label="Verified Seller"
+    title="Verified Seller (phone verified)"
+  >
+    <span class="verified-seal-check" aria-hidden="true">&#10003;</span>
+    <span>Verified<br>Seller</span>
+  </span>
+{% endif %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error (500) — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container center-card-wrap">
+    <div class="framed-panel">
+      <div class="error-code">500</div>
+      <h1>Something went wrong on our end.</h1>
+      <p style="color: var(--color-text-muted); margin-bottom: var(--space-4);">
+        Our workshop is looking into the issue. Please try again in a moment or head back home.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'core:home' %}">Return to SecondRide</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

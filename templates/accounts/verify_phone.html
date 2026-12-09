@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Mobile Number — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container auth-wrap">
+    <div class="auth-card auth-card--narrow">
+      <span class="hero-eyebrow">Phone Verification</span>
+      <h1 class="auth-title">Verify your mobile number</h1>
+      <p class="auth-subtitle">
+        Enter the 6-digit OTP sent to <strong>{{ request.user.phone }}</strong>.
+        Codes expire after 10 minutes.
+      </p>
+
+      {% if active_otp %}
+        <div class="otp-status-box">
+          <span>Attempts used: <strong>{{ active_otp.attempts }} / 5</strong></span>
+          <span>Resends left this hour: <strong>{{ resends_remaining }} / {{ max_resends_per_hour }}</strong></span>
+        </div>
+      {% endif %}
+
+      <form method="post" class="form-stack" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-block">Verify OTP</button>
+      </form>
+
+      <div class="otp-actions-row">
+        <form method="post" action="{% url 'accounts:resend_otp' %}">
+          {% csrf_token %}
+          <button
+            type="submit"
+            class="btn btn-secondary btn-sm"
+            {% if resends_remaining == 0 %}disabled{% endif %}
+          >
+            Resend OTP ({{ resends_remaining }} left)
+          </button>
+        </form>
+        <a class="btn btn-ghost btn-sm" href="{% url 'accounts:profile' %}">Skip for now</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

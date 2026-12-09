@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section_title }} — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container center-card-wrap">
+    <div class="framed-panel">
+      <span class="hero-eyebrow">{{ phase_label }}</span>
+      <h1>{{ section_title }}</h1>
+      <p style="color: var(--color-text-muted); margin-bottom: var(--space-4);">
+        {{ section_description }}
+      </p>
+      <div class="safety-strip" role="note" style="margin-bottom: var(--space-4);">
+        <span aria-hidden="true">&#9888;</span>
+        <span>{{ safety_notice }}</span>
+      </div>
+      <a class="btn btn-primary" href="{% url 'core:home' %}">Back to home</a>
+    </div>
+  </section>
+{% endblock %}

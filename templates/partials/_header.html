@@ -1,0 +1,142 @@
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="header-brand-group">
+      <a class="brand-link" href="{% url 'core:home' %}" aria-label="SecondRide Home">
+        <span class="brand-seal" aria-hidden="true">S</span>
+        <span class="brand-text">
+          <span class="brand-name">SecondRide</span>
+          <span class="brand-tagline">All India · Verified Rides</span>
+        </span>
+      </a>
+
+      <div class="location-picker">
+        <button
+          type="button"
+          class="location-trigger"
+          data-location-trigger
+          aria-expanded="false"
+          aria-controls="header-location-popover"
+          aria-label="Choose location, currently {{ current_location.label }}"
+        >
+          <span aria-hidden="true">&#9673;</span>
+          <span>{{ current_location.label }}</span>
+          <span aria-hidden="true">&#9662;</span>
+        </button>
+
+        <div id="header-location-popover" class="location-popover" data-location-popover hidden>
+          <h2 class="location-popover-title">Select your location</h2>
+          <form method="post" action="{% url 'core:set_location' %}" class="location-popover-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+            <div class="form-field">
+              <label class="form-label" for="header-state-select">State / Union Territory</label>
+              <select
+                id="header-state-select"
+                name="state"
+                class="form-control"
+                data-state-select
+                data-cities-url="{% url 'core:city_list' %}"
+              >
+                <option value="">All India</option>
+                {% for state in location_states %}
+                  <option value="{{ state.pk }}" {% if current_location.state and current_location.state.pk == state.pk %}selected{% endif %}>
+                    {{ state.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="header-city-select">City</label>
+              <select
+                id="header-city-select"
+                name="city"
+                class="form-control"
+                data-city-select
+                data-empty-label="All cities in state"
+                {% if not current_location.state %}disabled{% endif %}
+              >
+                <option value="">All cities in state</option>
+                {% for city in location_cities %}
+                  <option value="{{ city.pk }}" {% if current_location.city and current_location.city.pk == city.pk %}selected{% endif %}>
+                    {{ city.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="location-popover-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Apply location</button>
+              <button type="submit" name="reset" value="1" class="btn btn-ghost btn-sm">All India</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      data-nav-toggle
+      aria-expanded="false"
+      aria-controls="primary-navigation"
+    >
+      Menu
+    </button>
+
+    <nav id="primary-navigation" class="site-nav" data-site-nav aria-label="Primary navigation">
+      <a class="nav-link" href="{% url 'core:browse' %}">Browse</a>
+      <a class="nav-link" href="{% url 'core:home' %}#how-it-works">How it works</a>
+      <a class="nav-link" href="{% url 'core:sell' %}">Sell a vehicle</a>
+      {% if request.user.is_authenticated %}
+        <div class="account-menu">
+          <button
+            type="button"
+            class="account-trigger"
+            data-account-trigger
+            aria-expanded="false"
+            aria-controls="header-account-popover"
+          >
+            <span class="account-avatar-mini" aria-hidden="true">{{ request.user.initials }}</span>
+            <span>{{ request.user.full_name|truncatechars:20 }}</span>
+            {% if request.user.is_seller_verified %}
+              <span class="verified-dot" title="Verified Seller" aria-label="Verified Seller">&#10003;</span>
+            {% endif %}
+            <span aria-hidden="true">&#9662;</span>
+          </button>
+
+          <div id="header-account-popover" class="account-popover" data-account-popover hidden>
+            <div class="account-popover-head">
+              <div class="account-popover-name">{{ request.user.full_name }}</div>
+              <div class="account-popover-email">{{ request.user.email }}</div>
+            </div>
+            <ul class="account-menu-list">
+              <li>
+                <a class="account-menu-link" href="{% url 'accounts:profile' %}">My profile</a>
+              </li>
+              <li>
+                <a class="account-menu-link" href="{% url 'core:my_listings' %}">My listings</a>
+              </li>
+              <li>
+                <a class="account-menu-link" href="{% url 'core:messages_inbox' %}">Messages</a>
+              </li>
+              <li>
+                <a class="account-menu-link" href="{% url 'core:favorites' %}">Favorites</a>
+              </li>
+              <li class="account-menu-divider">
+                <form method="post" action="{% url 'accounts:logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" class="account-menu-link account-logout-btn">Logout</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        </div>
+      {% else %}
+        <a class="nav-link" href="{% url 'accounts:signup' %}">Sign up</a>
+        <a class="btn btn-primary btn-sm nav-cta" href="{% url 'accounts:login' %}">Login</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
