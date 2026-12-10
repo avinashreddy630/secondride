@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+  {% if is_edit %}Edit {{ listing.title }}{% else %}Sell a Vehicle{% endif %} — SecondRide
+{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container" style="max-width: 860px;">
+      <div class="framed-panel">
+        <span class="hero-eyebrow">
+          {% if is_edit %}Manage Listing{% else %}Sell Directly{% endif %}
+        </span>
+        <h1 class="auth-title">
+          {% if is_edit %}Edit your vehicle listing{% else %}List your bike or car{% endif %}
+        </h1>
+        <p class="auth-subtitle">
+          Fill in accurate specs and clear photos. Buyers message you privately inside SecondRide.
+        </p>
+
+        {% if form.non_field_errors %}
+          <div class="form-errors" role="alert">
+            {% for error in form.non_field_errors %}
+              <p style="margin: 0;">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="form-stack" novalidate data-listing-form>
+          {% csrf_token %}
+
+          <div class="form-section">
+            <h2 class="form-section-title">Vehicle details</h2>
+            <div class="form-grid-2">
+              {% include "partials/_form_field.html" with field=form.vehicle_type %}
+              {% include "partials/_form_field.html" with field=form.brand %}
+              {% include "partials/_form_field.html" with field=form.model %}
+              {% include "partials/_form_field.html" with field=form.variant %}
+              {% include "partials/_form_field.html" with field=form.year %}
+              {% include "partials/_form_field.html" with field=form.km_driven %}
+              {% include "partials/_form_field.html" with field=form.owners %}
+              {% include "partials/_form_field.html" with field=form.fuel %}
+              {% include "partials/_form_field.html" with field=form.transmission %}
+              {% include "partials/_form_field.html" with field=form.color %}
+              {% include "partials/_form_field.html" with field=form.registration_state %}
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2 class="form-section-title">Price &amp; location</h2>
+            <div class="form-grid-2">
+              {% include "partials/_form_field.html" with field=form.price %}
+              <div class="form-field form-field-checkbox-wrap">
+                <label class="checkbox-label" for="{{ form.price_negotiable.id_for_label }}">
+                  {{ form.price_negotiable }}
+                  <span>{{ form.price_negotiable.label }}</span>
+                </label>
+              </div>
+              {% include "partials/_form_field.html" with field=form.state %}
+              {% include "partials/_form_field.html" with field=form.city %}
+              {% include "partials/_form_field.html" with field=form.area %}
+              {% include "partials/_form_field.html" with field=form.status %}
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2 class="form-section-title">Description</h2>
+            {% include "partials/_form_field.html" with field=form.description %}
+          </div>
+
+          <div class="form-section">
+            <h2 class="form-section-title">Photos (first photo is cover)</h2>
+            {% if existing_images %}
+              <p class="form-help" style="margin-bottom: var(--space-2);">
+                Drag existing photos to reorder them, or check Remove to delete any photo on save.
+              </p>
+              <input type="hidden" name="existing_order" value="" data-existing-order>
+              <div class="photo-preview-grid" data-existing-photo-grid>
+                {% for img in existing_images %}
+                  <div class="photo-preview-card" draggable="true" data-existing-id="{{ img.id }}">
+                    <img src="{{ img.thumb_url }}" alt="Existing vehicle photo {{ forloop.counter }}">
+                    <span class="photo-badge" data-cover-badge>
+                      {% if forloop.first %}Cover{% else %}#{{ forloop.counter }}{% endif %}
+                    </span>
+                    <label class="photo-delete-toggle">
+                      <input type="checkbox" name="delete_images" value="{{ img.id }}"> Remove
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="photo-dropzone" data-photo-dropzone>
+              {% include "partials/_form_field.html" with field=form.photos %}
+              <div class="photo-preview-grid" data-photo-preview-grid></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h2 class="form-section-title">Private verification documents (optional)</h2>
+            <p class="form-help" style="margin-bottom: var(--space-3);">
+              RC and insurance copies are stored privately for admin review only. Buyers never see
+              these files, and verified listings earn a <strong>Documents verified</strong> tag.
+            </p>
+            <div class="form-grid-2">
+              {% include "partials/_form_field.html" with field=form.rc_document %}
+              {% include "partials/_form_field.html" with field=form.insurance_document %}
+            </div>
+            {% include "partials/_form_field.html" with field=form.website %}
+          </div>
+
+          <div class="hero-actions">
+            <button type="submit" class="btn btn-primary">
+              {% if is_edit %}Save changes{% else %}Save listing{% endif %}
+            </button>
+            <a class="btn btn-ghost" href="{% if is_edit %}{{ listing.get_absolute_url }}{% else %}{% url 'listings:browse' %}{% endif %}">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/listings.js' %}" defer></script>
+{% endblock %}

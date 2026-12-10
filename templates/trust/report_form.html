@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if target_type == 'listing' %}Report Listing{% else %}Report User{% endif %} — SecondRide
+{% endblock %}
+
+{% block content %}
+  <section class="container auth-wrap">
+    <div class="auth-card auth-card--narrow">
+      <span class="hero-eyebrow">Safety Report</span>
+      <h1 class="auth-title">
+        {% if target_type == 'listing' %}
+          Report "{{ listing.title }}"
+        {% else %}
+          Report {{ target_user.full_name }}
+        {% endif %}
+      </h1>
+      <p class="auth-subtitle">
+        Help keep SecondRide trustworthy. Tell us why this {% if target_type == 'listing' %}listing{% else %}account{% endif %} needs moderation review.
+      </p>
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          {% for error in form.non_field_errors %}
+            <p style="margin: 0;">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="form-stack" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+
+        <div class="hero-actions">
+          <button type="submit" class="btn btn-danger">Submit report</button>
+          {% if target_type == 'listing' %}
+            <a class="btn btn-ghost" href="{{ listing.get_absolute_url }}">Cancel</a>
+          {% else %}
+            <a class="btn btn-ghost" href="{% url 'accounts:seller_profile' target_user.pk %}">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

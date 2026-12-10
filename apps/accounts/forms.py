@@ -14,6 +14,7 @@ from django.urls import reverse_lazy
 from apps.accounts.models import User
 from apps.accounts.validators import normalize_indian_phone
 from apps.core.models import City, State
+from apps.trust.spam import HoneypotMixin
 
 
 class StyledFormMixin:
@@ -72,7 +73,7 @@ class StateCityMixin:
         return cleaned_data
 
 
-class SignupForm(StyledFormMixin, StateCityMixin, UserCreationForm):
+class SignupForm(HoneypotMixin, StyledFormMixin, StateCityMixin, UserCreationForm):
     """Registration form with email login, Indian phone, and optional State/City."""
 
     class Meta:

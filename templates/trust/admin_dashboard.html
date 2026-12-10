@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load currency %}
+
+{% block title %}Trust &amp; Safety Admin Dashboard — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Trust &amp; Safety Dashboard</h1>
+          <p class="section-subtitle">
+            Review pending reports, verify private documents, and monitor 7-day marketplace activity.
+          </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{% url 'admin:index' %}">Open Django Admin</a>
+      </div>
+
+      <div class="dashboard-kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Pending reports</div>
+          <div class="kpi-value">{{ counts.pending_reports }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Open chat reports</div>
+          <div class="kpi-value">{{ counts.open_chat_reports }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending documents</div>
+          <div class="kpi-value">{{ counts.pending_documents }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">New users (7d)</div>
+          <div class="kpi-value">{{ counts.recent_users }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">New listings (7d)</div>
+          <div class="kpi-value">{{ counts.recent_listings }}</div>
+        </div>
+      </div>
+
+      <!-- Pending Reports -->
+      <div class="framed-panel dashboard-section">
+        <div class="section-header" style="margin-bottom: var(--space-3);">
+          <h2 class="section-title" style="font-size: 1.3rem;">Pending listing &amp; user reports</h2>
+          <a class="btn btn-ghost btn-sm" href="{% url 'admin:trust_report_changelist' %}">View in Admin</a>
+        </div>
+
+        {% if pending_reports %}
+          <div class="dashboard-list">
+            {% for rep in pending_reports %}
+              <div class="dashboard-row">
+                <div>
+                  <strong>{{ rep.get_reason_display }}</strong>
+                  —
+                  {% if rep.listing %}
+                    Listing: <a href="{{ rep.listing.get_absolute_url }}">{{ rep.listing.title }}</a>
+                    {% if rep.listing.is_hidden_by_reports %}
+                      <span class="status-pill status-pill--pending">Auto-hidden</span>
+                    {% endif %}
+                  {% elif rep.reported_user %}
+                    User: <a href="{% url 'accounts:seller_profile' rep.reported_user.pk %}">{{ rep.reported_user.full_name }}</a>
+                  {% endif %}
+                  <div class="dashboard-sub">
+                    Reported by {{ rep.reporter.email }} · {{ rep.created_at|date:"d M Y, g:i A" }}
+                    {% if rep.note %} — "{{ rep.note }}"{% endif %}
+                  </div>
+                </div>
+
+                <div class="my-listing-actions">
+                  <form method="post" action="{% url 'trust:moderate_report' rep.pk 'dismiss' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">Dismiss</button>
+                  </form>
+                  {% if rep.listing %}
+                    <form method="post" action="{% url 'trust:moderate_report' rep.pk 'remove_listing' %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-ghost btn-sm">Remove listing</button>
+                    </form>
+                  {% endif %}
+                  <form method="post" action="{% url 'trust:moderate_report' rep.pk 'suspend_user' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-sm">Suspend user</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="section-subtitle">No pending reports right now.</p>
+        {% endif %}
+      </div>
+
+      <!-- Pending Documents -->
+      <div class="framed-panel dashboard-section">
+        <div class="section-header" style="margin-bottom: var(--space-3);">
+          <h2 class="section-title" style="font-size: 1.3rem;">Pending private documents</h2>
+          <a class="btn btn-ghost btn-sm" href="{% url 'admin:trust_listingdocument_changelist' %}">View in Admin</a>
+        </div>
+
+        {% if pending_documents %}
+          <div class="dashboard-list">
+            {% for doc in pending_documents %}
+              <div class="dashboard-row">
+                <div>
+                  <strong>{{ doc.get_doc_type_display }}</strong> for
+                  <a href="{{ doc.listing.get_absolute_url }}">{{ doc.listing.title }}</a>
+                  <div class="dashboard-sub">
+                    Seller: {{ doc.listing.seller.full_name }} ({{ doc.listing.seller.email }}) · Uploaded {{ doc.uploaded_at|date:"d M Y" }}
+                  </div>
+                </div>
+                <div class="my-listing-actions">
+                  <a class="btn btn-secondary btn-sm" href="{% url 'trust:serve_document' doc.pk %}" target="_blank" rel="noopener">
+                    Inspect file
+                  </a>
+                  <form method="post" action="{% url 'trust:verify_document' doc.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">Mark verified</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="section-subtitle">All uploaded documents have been reviewed.</p>
+        {% endif %}
+      </div>
+
+      <!-- Open Chat Reports -->
+      <div class="framed-panel dashboard-section">
+        <div class="section-header" style="margin-bottom: var(--space-3);">
+          <h2 class="section-title" style="font-size: 1.3rem;">Open conversation reports</h2>
+          <a class="btn btn-ghost btn-sm" href="{% url 'admin:chat_conversationreport_changelist' %}">View in Admin</a>
+        </div>
+
+        {% if open_chat_reports %}
+          <div class="dashboard-list">
+            {% for crep in open_chat_reports %}
+              <div class="dashboard-row">
+                <div>
+                  <strong>{{ crep.get_reason_display }}</strong> — Chat #{{ crep.conversation_id }}
+                  ({{ crep.conversation.listing.title }})
+                  <div class="dashboard-sub">
+                    Reported by {{ crep.reporter.email }} · {{ crep.created_at|date:"d M Y, g:i A" }}
+                    {% if crep.details %} — "{{ crep.details }}"{% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="section-subtitle">No open conversation reports.</p>
+        {% endif %}
+      </div>
+
+      <!-- Last 7 days Users & Listings -->
+      <div class="form-grid-2">
+        <div class="framed-panel dashboard-section">
+          <h2 class="section-title" style="font-size: 1.2rem; margin-bottom: var(--space-3);">New users (last 7 days)</h2>
+          {% if recent_users %}
+            <ul class="dashboard-compact-list">
+              {% for u in recent_users|slice:":15" %}
+                <li>
+                  <a href="{% url 'accounts:seller_profile' u.pk %}">{{ u.full_name }}</a>
+                  <span class="dashboard-sub"> · {{ u.email }} · {{ u.created_at|date:"d M" }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="section-subtitle">No new users in the last 7 days.</p>
+          {% endif %}
+        </div>
+
+        <div class="framed-panel dashboard-section">
+          <h2 class="section-title" style="font-size: 1.2rem; margin-bottom: var(--space-3);">New listings (last 7 days)</h2>
+          {% if recent_listings %}
+            <ul class="dashboard-compact-list">
+              {% for item in recent_listings|slice:":15" %}
+                <li>
+                  <a href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+                  <span class="dashboard-sub"> · {{ item.price|inr }} · {{ item.get_status_display }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="section-subtitle">No new listings in the last 7 days.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

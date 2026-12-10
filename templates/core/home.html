@@ -15,8 +15,8 @@
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="{% url 'core:browse' %}">Browse vehicles</a>
-          <a class="btn btn-secondary" href="{% url 'core:sell' %}">Sell a vehicle</a>
+          <a class="btn btn-primary" href="{% url 'listings:browse' %}">Browse vehicles</a>
+          <a class="btn btn-secondary" href="{% url 'listings:create' %}">Sell a vehicle</a>
         </div>
 
         <div class="safety-strip" role="note" aria-label="Buyer safety reminder">
@@ -25,7 +25,7 @@
         </div>
       </div>
 
-      <form class="filter-bar" method="get" action="{% url 'core:browse' %}" aria-label="Quick vehicle search">
+      <form class="filter-bar" method="get" action="{% url 'listings:browse' %}" aria-label="Quick vehicle search">
         <div class="filter-grid">
           <div class="form-field">
             <label class="form-label" for="hero-vehicle-type">Vehicle type</label>
@@ -90,61 +90,113 @@
     </div>
   </section>
 
-  <section class="section" aria-labelledby="featured-heading">
+  <section class="section" aria-labelledby="latest-heading">
     <div class="container">
       <div class="section-header">
         <div>
-          <h2 id="featured-heading" class="section-title">Featured listings preview</h2>
+          <h2 id="latest-heading" class="section-title">Latest listings</h2>
           <p class="section-subtitle">
-            Showing layout preview for <strong>{{ current_location.label }}</strong>. Live listings arrive in Phase 2.
+            Freshly posted bikes and cars from verified sellers across India.
           </p>
         </div>
-        <a class="btn btn-secondary btn-sm" href="{% url 'core:browse' %}">View all listings</a>
+        <a class="btn btn-secondary btn-sm" href="{% url 'listings:browse' %}">View all listings</a>
       </div>
 
-      <div class="card-grid">
-        {% for item in preview_listings %}
-          <article class="listing-card">
-            <div class="listing-photo-frame">
-              <div class="listing-photo-placeholder">
-                <span class="listing-photo-type">{{ item.vehicle_type }}</span>
-                <p style="margin: 0; font-size: 0.9rem;">Framed vehicle photo</p>
-              </div>
-              {% if item.verified_seller %}
-                <div class="verified-seal" aria-label="Verified seller">
-                  <span class="verified-seal-check" aria-hidden="true">&#10003;</span>
-                  <span>Verified<br>Seller</span>
-                </div>
-              {% endif %}
-            </div>
+      {% if latest_listings %}
+        <div class="card-grid">
+          {% for item in latest_listings %}
+            {% include "listings/partials/_listing_card.html" with listing=item %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-card">
+          <h3>No active listings yet</h3>
+          <p style="color: var(--color-text-muted); margin-bottom: var(--space-3);">
+            Be the first verified owner to list a bike or car on SecondRide.
+          </p>
+          <a class="btn btn-primary btn-sm" href="{% url 'listings:create' %}">Post a vehicle</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
 
-            <div class="listing-body">
-              <div class="listing-price-row">
-                <span class="listing-price">{{ item.price|inr }}</span>
-                <span class="listing-price-lakh">{{ item.price|inr_lakh }}</span>
-              </div>
+  <section class="section surface-band" aria-labelledby="type-heading">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 id="type-heading" class="section-title">Browse by vehicle type</h2>
+          <p class="section-subtitle">Jump straight to two-wheelers or four-wheelers.</p>
+        </div>
+      </div>
 
-              <h3 class="listing-title">{{ item.title }}</h3>
+      <div class="type-grid">
+        <a class="type-card" href="{% url 'listings:browse' %}?vehicle_type=bike">
+          <div>
+            <span class="listing-photo-type">Two-Wheelers</span>
+            <h3>Used Bikes &amp; Scooters</h3>
+            <p>Commuters, cruisers, sport bikes, and electric scooters from Royal Enfield, Hero, Bajaj, TVS, Honda, and more.</p>
+          </div>
+          <span class="type-card-count">{{ bike_count }} active</span>
+        </a>
 
-              <div class="listing-specs">
-                <span class="spec-chip">{{ item.year }}</span>
-                <span class="spec-chip">{{ item.km_driven }}</span>
-                <span class="spec-chip">{{ item.fuel }}</span>
-                <span class="spec-chip">{{ item.transmission }}</span>
-              </div>
+        <a class="type-card" href="{% url 'listings:browse' %}?vehicle_type=car">
+          <div>
+            <span class="listing-photo-type">Four-Wheelers</span>
+            <h3>Used Cars &amp; SUVs</h3>
+            <p>Hatchbacks, sedans, MPVs, and SUVs from Maruti Suzuki, Hyundai, Tata, Mahindra, Honda, Toyota, and more.</p>
+          </div>
+          <span class="type-card-count">{{ car_count }} active</span>
+        </a>
+      </div>
+    </div>
+  </section>
 
-              <div class="listing-meta">
-                <span>{{ item.location_hint }}</span>
-                <span>{{ item.badge }}</span>
-              </div>
-            </div>
-          </article>
+  <section class="section" aria-labelledby="cities-heading">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 id="cities-heading" class="section-title">Popular cities</h2>
+          <p class="section-subtitle">Explore verified rides in India's busiest auto hubs.</p>
+        </div>
+      </div>
+
+      <div class="pill-grid">
+        {% for city in popular_cities %}
+          <a
+            class="location-chip-card"
+            href="{% url 'listings:browse' %}?state={{ city.state_id }}&city={{ city.pk }}"
+          >
+            <span class="location-chip-title">{{ city.name }}</span>
+            <span class="location-chip-meta">{{ city.state.code }} · {{ city.active_count }}</span>
+          </a>
         {% endfor %}
       </div>
     </div>
   </section>
 
-  <section id="how-it-works" class="section surface-band" aria-labelledby="how-heading">
+  <section class="section surface-band" aria-labelledby="states-heading">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 id="states-heading" class="section-title">Browse by state</h2>
+          <p class="section-subtitle">Every Indian state and union territory supported.</p>
+        </div>
+      </div>
+
+      <div class="state-link-grid">
+        {% for st in browse_states %}
+          <a class="state-link-item" href="{% url 'listings:browse' %}?state={{ st.pk }}">
+            <span>{{ st.name }}</span>
+            {% if st.active_count %}
+              <span class="state-link-count">{{ st.active_count }}</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="section" aria-labelledby="how-heading">
     <div class="container">
       <div class="section-header">
         <div>
@@ -184,7 +236,7 @@
     </div>
   </section>
 
-  <section id="built-to-be-trusted" class="section" aria-labelledby="trust-heading">
+  <section id="built-to-be-trusted" class="section surface-band" aria-labelledby="trust-heading">
     <div class="container">
       <div class="section-header">
         <div>

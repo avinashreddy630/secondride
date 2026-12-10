@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Browse Used Bikes &amp; Cars Across India — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Browse used bikes &amp; cars</h1>
+          <p class="section-subtitle">
+            Search verified listings across India. Share any filtered URL directly.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'listings:create' %}">+ Sell a vehicle</a>
+      </div>
+
+      <div class="browse-layout">
+        <aside class="browse-sidebar">
+          <form
+            id="browse-filter-form"
+            method="get"
+            action="{% url 'listings:browse' %}"
+            class="filter-panel"
+            data-browse-form
+          >
+            <input type="hidden" name="sort" value="{{ current_sort }}" data-sort-hidden>
+
+            <div class="filter-panel-head">
+              <h2 class="filter-panel-title">Filters</h2>
+              {% if has_active_filters %}
+                <a class="btn btn-ghost btn-sm" href="{% url 'listings:browse' %}" data-clear-filters>Reset</a>
+              {% endif %}
+            </div>
+
+            <div class="form-stack">
+              {% for field in filter_form %}
+                {% include "partials/_form_field.html" with field=field %}
+              {% endfor %}
+
+              <button type="submit" class="btn btn-primary btn-block">Apply filters</button>
+            </div>
+          </form>
+        </aside>
+
+        <div class="browse-main">
+          <div id="browse-results-container" data-browse-results aria-live="polite">
+            {% include "listings/partials/_browse_results.html" %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/listings.js' %}" defer></script>
+{% endblock %}

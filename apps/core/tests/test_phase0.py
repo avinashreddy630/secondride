@@ -28,6 +28,7 @@ def test_indian_states_and_cities_seeded():
     assert State.objects.count() == 36
     assert State.objects.filter(is_union_territory=True).count() == 8
     assert City.objects.count() > 100
+    assert City.objects.filter(is_popular=True).count() >= 10
 
 
 @pytest.mark.django_db
@@ -38,10 +39,12 @@ def test_home_page_renders_with_design_system_and_all_india_default(client):
     assert "SecondRide" in html
     assert "All India" in html
     assert "Never pay in advance. Inspect first, then pay." in html
+    assert "Latest listings" in html
+    assert "Browse by vehicle type" in html
+    assert "Popular cities" in html
+    assert "Browse by state" in html
     assert "How SecondRide works" in html
     assert "Built to be trusted" in html
-    assert "Verified" in html
-    assert "₹5,45,000" in html
 
 
 @pytest.mark.django_db
@@ -96,10 +99,7 @@ def test_city_list_json_endpoint(client):
 @pytest.mark.django_db
 def test_error_and_placeholder_pages(client):
     for route_name in (
-        "core:browse",
-        "core:sell",
-        "core:my_listings",
-        "core:messages_inbox",
+        "listings:browse",
         "core:favorites",
         "accounts:login",
     ):

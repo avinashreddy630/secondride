@@ -1,0 +1,13 @@
+Hello {{ receiver.full_name }},
+
+You have a new message on SecondRide from {{ sender.full_name }} regarding "{{ conversation.listing.title }}":
+
+"{{ message.text }}"
+
+Reply securely inside SecondRide:
+{{ thread_url }}
+
+Safety reminder: {{ safety_tip }}
+
+Thanks,
+Team SecondRide

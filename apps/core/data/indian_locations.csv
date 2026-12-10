@@ -1,0 +1,171 @@
+state_name,state_code,state_slug,is_union_territory,city_name,city_slug,is_popular
+Andhra Pradesh,AP,andhra-pradesh,false,Visakhapatnam,visakhapatnam,true
+Andhra Pradesh,AP,andhra-pradesh,false,Vijayawada,vijayawada,false
+Andhra Pradesh,AP,andhra-pradesh,false,Guntur,guntur,false
+Andhra Pradesh,AP,andhra-pradesh,false,Tirupati,tirupati,false
+Andhra Pradesh,AP,andhra-pradesh,false,Kurnool,kurnool,false
+Andhra Pradesh,AP,andhra-pradesh,false,Nellore,nellore,false
+Andhra Pradesh,AP,andhra-pradesh,false,Rajahmundry,rajahmundry,false
+Andhra Pradesh,AP,andhra-pradesh,false,Kakinada,kakinada,false
+Arunachal Pradesh,AR,arunachal-pradesh,false,Itanagar,itanagar,false
+Arunachal Pradesh,AR,arunachal-pradesh,false,Naharlagun,naharlagun,false
+Arunachal Pradesh,AR,arunachal-pradesh,false,Pasighat,pasighat,false
+Arunachal Pradesh,AR,arunachal-pradesh,false,Tawang,tawang,false
+Assam,AS,assam,false,Guwahati,guwahati,true
+Assam,AS,assam,false,Silchar,silchar,false
+Assam,AS,assam,false,Dibrugarh,dibrugarh,false
+Assam,AS,assam,false,Jorhat,jorhat,false
+Assam,AS,assam,false,Nagaon,nagaon,false
+Assam,AS,assam,false,Tinsukia,tinsukia,false
+Bihar,BR,bihar,false,Patna,patna,true
+Bihar,BR,bihar,false,Gaya,gaya,false
+Bihar,BR,bihar,false,Bhagalpur,bhagalpur,false
+Bihar,BR,bihar,false,Muzaffarpur,muzaffarpur,false
+Bihar,BR,bihar,false,Purnia,purnia,false
+Bihar,BR,bihar,false,Darbhanga,darbhanga,false
+Chhattisgarh,CG,chhattisgarh,false,Raipur,raipur,false
+Chhattisgarh,CG,chhattisgarh,false,Bhilai,bhilai,false
+Chhattisgarh,CG,chhattisgarh,false,Bilaspur,bilaspur,false
+Chhattisgarh,CG,chhattisgarh,false,Korba,korba,false
+Chhattisgarh,CG,chhattisgarh,false,Durg,durg,false
+Goa,GA,goa,false,Panaji,panaji,false
+Goa,GA,goa,false,Margao,margao,false
+Goa,GA,goa,false,Vasco da Gama,vasco-da-gama,false
+Goa,GA,goa,false,Mapusa,mapusa,false
+Goa,GA,goa,false,Ponda,ponda,false
+Gujarat,GJ,gujarat,false,Ahmedabad,ahmedabad,true
+Gujarat,GJ,gujarat,false,Surat,surat,true
+Gujarat,GJ,gujarat,false,Vadodara,vadodara,false
+Gujarat,GJ,gujarat,false,Rajkot,rajkot,false
+Gujarat,GJ,gujarat,false,Bhavnagar,bhavnagar,false
+Gujarat,GJ,gujarat,false,Jamnagar,jamnagar,false
+Gujarat,GJ,gujarat,false,Gandhinagar,gandhinagar,false
+Haryana,HR,haryana,false,Gurugram,gurugram,true
+Haryana,HR,haryana,false,Faridabad,faridabad,false
+Haryana,HR,haryana,false,Panipat,panipat,false
+Haryana,HR,haryana,false,Ambala,ambala,false
+Haryana,HR,haryana,false,Hisar,hisar,false
+Haryana,HR,haryana,false,Karnal,karnal,false
+Haryana,HR,haryana,false,Rohtak,rohtak,false
+Himachal Pradesh,HP,himachal-pradesh,false,Shimla,shimla,false
+Himachal Pradesh,HP,himachal-pradesh,false,Dharamshala,dharamshala,false
+Himachal Pradesh,HP,himachal-pradesh,false,Solan,solan,false
+Himachal Pradesh,HP,himachal-pradesh,false,Mandi,mandi,false
+Himachal Pradesh,HP,himachal-pradesh,false,Kullu,kullu,false
+Jharkhand,JH,jharkhand,false,Ranchi,ranchi,false
+Jharkhand,JH,jharkhand,false,Jamshedpur,jamshedpur,false
+Jharkhand,JH,jharkhand,false,Dhanbad,dhanbad,false
+Jharkhand,JH,jharkhand,false,Bokaro,bokaro,false
+Jharkhand,JH,jharkhand,false,Hazaribagh,hazaribagh,false
+Karnataka,KA,karnataka,false,Bengaluru,bengaluru,true
+Karnataka,KA,karnataka,false,Mysuru,mysuru,false
+Karnataka,KA,karnataka,false,Mangaluru,mangaluru,false
+Karnataka,KA,karnataka,false,Hubballi-Dharwad,hubballi-dharwad,false
+Karnataka,KA,karnataka,false,Belagavi,belagavi,false
+Karnataka,KA,karnataka,false,Kalaburagi,kalaburagi,false
+Kerala,KL,kerala,false,Kochi,kochi,true
+Kerala,KL,kerala,false,Thiruvananthapuram,thiruvananthapuram,false
+Kerala,KL,kerala,false,Kozhikode,kozhikode,false
+Kerala,KL,kerala,false,Thrissur,thrissur,false
+Kerala,KL,kerala,false,Kollam,kollam,false
+Kerala,KL,kerala,false,Kannur,kannur,false
+Madhya Pradesh,MP,madhya-pradesh,false,Indore,indore,true
+Madhya Pradesh,MP,madhya-pradesh,false,Bhopal,bhopal,false
+Madhya Pradesh,MP,madhya-pradesh,false,Jabalpur,jabalpur,false
+Madhya Pradesh,MP,madhya-pradesh,false,Gwalior,gwalior,false
+Madhya Pradesh,MP,madhya-pradesh,false,Ujjain,ujjain,false
+Madhya Pradesh,MP,madhya-pradesh,false,Sagar,sagar,false
+Maharashtra,MH,maharashtra,false,Mumbai,mumbai,true
+Maharashtra,MH,maharashtra,false,Pune,pune,true
+Maharashtra,MH,maharashtra,false,Nagpur,nagpur,false
+Maharashtra,MH,maharashtra,false,Nashik,nashik,false
+Maharashtra,MH,maharashtra,false,Thane,thane,false
+Maharashtra,MH,maharashtra,false,Chhatrapati Sambhajinagar,chhatrapati-sambhajinagar,false
+Maharashtra,MH,maharashtra,false,Kolhapur,kolhapur,false
+Manipur,MN,manipur,false,Imphal,imphal,false
+Manipur,MN,manipur,false,Thoubal,thoubal,false
+Manipur,MN,manipur,false,Bishnupur,bishnupur,false
+Meghalaya,ML,meghalaya,false,Shillong,shillong,false
+Meghalaya,ML,meghalaya,false,Tura,tura,false
+Meghalaya,ML,meghalaya,false,Jowai,jowai,false
+Mizoram,MZ,mizoram,false,Aizawl,aizawl,false
+Mizoram,MZ,mizoram,false,Lunglei,lunglei,false
+Mizoram,MZ,mizoram,false,Champhai,champhai,false
+Nagaland,NL,nagaland,false,Kohima,kohima,false
+Nagaland,NL,nagaland,false,Dimapur,dimapur,false
+Nagaland,NL,nagaland,false,Mokokchung,mokokchung,false
+Odisha,OD,odisha,false,Bhubaneswar,bhubaneswar,true
+Odisha,OD,odisha,false,Cuttack,cuttack,false
+Odisha,OD,odisha,false,Rourkela,rourkela,false
+Odisha,OD,odisha,false,Berhampur,berhampur,false
+Odisha,OD,odisha,false,Sambalpur,sambalpur,false
+Odisha,OD,odisha,false,Puri,puri,false
+Punjab,PB,punjab,false,Ludhiana,ludhiana,false
+Punjab,PB,punjab,false,Amritsar,amritsar,false
+Punjab,PB,punjab,false,Jalandhar,jalandhar,false
+Punjab,PB,punjab,false,Patiala,patiala,false
+Punjab,PB,punjab,false,Bathinda,bathinda,false
+Punjab,PB,punjab,false,Mohali,mohali,false
+Rajasthan,RJ,rajasthan,false,Jaipur,jaipur,true
+Rajasthan,RJ,rajasthan,false,Jodhpur,jodhpur,false
+Rajasthan,RJ,rajasthan,false,Udaipur,udaipur,false
+Rajasthan,RJ,rajasthan,false,Kota,kota,false
+Rajasthan,RJ,rajasthan,false,Ajmer,ajmer,false
+Rajasthan,RJ,rajasthan,false,Bikaner,bikaner,false
+Sikkim,SK,sikkim,false,Gangtok,gangtok,false
+Sikkim,SK,sikkim,false,Namchi,namchi,false
+Sikkim,SK,sikkim,false,Gyalshing,gyalshing,false
+Tamil Nadu,TN,tamil-nadu,false,Chennai,chennai,true
+Tamil Nadu,TN,tamil-nadu,false,Coimbatore,coimbatore,false
+Tamil Nadu,TN,tamil-nadu,false,Madurai,madurai,false
+Tamil Nadu,TN,tamil-nadu,false,Tiruchirappalli,tiruchirappalli,false
+Tamil Nadu,TN,tamil-nadu,false,Salem,salem,false
+Tamil Nadu,TN,tamil-nadu,false,Tirunelveli,tirunelveli,false
+Tamil Nadu,TN,tamil-nadu,false,Vellore,vellore,false
+Telangana,TS,telangana,false,Hyderabad,hyderabad,true
+Telangana,TS,telangana,false,Warangal,warangal,false
+Telangana,TS,telangana,false,Nizamabad,nizamabad,false
+Telangana,TS,telangana,false,Karimnagar,karimnagar,false
+Telangana,TS,telangana,false,Khammam,khammam,false
+Tripura,TR,tripura,false,Agartala,agartala,false
+Tripura,TR,tripura,false,Udaipur,udaipur,false
+Tripura,TR,tripura,false,Dharmanagar,dharmanagar,false
+Uttar Pradesh,UP,uttar-pradesh,false,Lucknow,lucknow,true
+Uttar Pradesh,UP,uttar-pradesh,false,Kanpur,kanpur,false
+Uttar Pradesh,UP,uttar-pradesh,false,Ghaziabad,ghaziabad,false
+Uttar Pradesh,UP,uttar-pradesh,false,Agra,agra,false
+Uttar Pradesh,UP,uttar-pradesh,false,Varanasi,varanasi,false
+Uttar Pradesh,UP,uttar-pradesh,false,Meerut,meerut,false
+Uttar Pradesh,UP,uttar-pradesh,false,Prayagraj,prayagraj,false
+Uttar Pradesh,UP,uttar-pradesh,false,Noida,noida,true
+Uttarakhand,UK,uttarakhand,false,Dehradun,dehradun,false
+Uttarakhand,UK,uttarakhand,false,Haridwar,haridwar,false
+Uttarakhand,UK,uttarakhand,false,Haldwani,haldwani,false
+Uttarakhand,UK,uttarakhand,false,Roorkee,roorkee,false
+Uttarakhand,UK,uttarakhand,false,Nainital,nainital,false
+West Bengal,WB,west-bengal,false,Kolkata,kolkata,true
+West Bengal,WB,west-bengal,false,Howrah,howrah,false
+West Bengal,WB,west-bengal,false,Siliguri,siliguri,false
+West Bengal,WB,west-bengal,false,Durgapur,durgapur,false
+West Bengal,WB,west-bengal,false,Asansol,asansol,false
+Andaman and Nicobar Islands,AN,andaman-and-nicobar-islands,true,Port Blair,port-blair,false
+Chandigarh,CH,chandigarh,true,Chandigarh,chandigarh,true
+Dadra and Nagar Haveli and Daman and Diu,DN,dadra-and-nagar-haveli-and-daman-and-diu,true,Daman,daman,false
+Dadra and Nagar Haveli and Daman and Diu,DN,dadra-and-nagar-haveli-and-daman-and-diu,true,Diu,diu,false
+Dadra and Nagar Haveli and Daman and Diu,DN,dadra-and-nagar-haveli-and-daman-and-diu,true,Silvassa,silvassa,false
+Delhi,DL,delhi,true,New Delhi,new-delhi,true
+Delhi,DL,delhi,true,North Delhi,north-delhi,false
+Delhi,DL,delhi,true,South Delhi,south-delhi,false
+Delhi,DL,delhi,true,Dwarka,dwarka,false
+Delhi,DL,delhi,true,Rohini,rohini,false
+Jammu and Kashmir,JK,jammu-and-kashmir,true,Srinagar,srinagar,false
+Jammu and Kashmir,JK,jammu-and-kashmir,true,Jammu,jammu,false
+Jammu and Kashmir,JK,jammu-and-kashmir,true,Anantnag,anantnag,false
+Jammu and Kashmir,JK,jammu-and-kashmir,true,Baramulla,baramulla,false
+Ladakh,LA,ladakh,true,Leh,leh,false
+Ladakh,LA,ladakh,true,Kargil,kargil,false
+Lakshadweep,LD,lakshadweep,true,Kavaratti,kavaratti,false
+Puducherry,PY,puducherry,true,Puducherry,puducherry,false
+Puducherry,PY,puducherry,true,Karaikal,karaikal,false
+Puducherry,PY,puducherry,true,Yanam,yanam,false
+Puducherry,PY,puducherry,true,Mahe,mahe,false

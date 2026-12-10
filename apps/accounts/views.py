@@ -246,9 +246,25 @@ class SellerProfileView(DetailView):
         )
 
     def get_context_data(self, **kwargs) -> dict:
+        from django.db.models import Avg, Count
+
+        from apps.listings.filters import get_base_listings_queryset
+        from apps.trust.forms import SellerReplyForm
+        from apps.trust.models import SellerReview
+
         context = super().get_context_data(**kwargs)
-        # Active listings will be populated in Phase 2 when the Listing model is introduced.
-        context["active_listings"] = []
+        context["active_listings"] = list(get_base_listings_queryset().filter(seller=self.object))
+        reviews_qs = SellerReview.objects.filter(seller=self.object).select_related(
+            "buyer",
+            "listing",
+            "listing__brand",
+            "listing__model",
+        )
+        stats = reviews_qs.aggregate(avg_rating=Avg("rating"), total_reviews=Count("id"))
+        context["reviews"] = list(reviews_qs)
+        context["avg_rating"] = stats["avg_rating"]
+        context["review_count"] = stats["total_reviews"] or 0
+        context["reply_form"] = SellerReplyForm()
         return context
 
 

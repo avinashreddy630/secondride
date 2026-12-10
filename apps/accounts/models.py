@@ -117,6 +117,10 @@ class User(AbstractBaseUser, PermissionsMixin):
 
         super().save(*args, **kwargs)
 
+    def has_verified_seller_badge(self) -> bool:
+        """Single source of truth for displaying the round Verified Seller stamp."""
+        return bool(self.is_phone_verified and self.is_seller_verified)
+
     @property
     def location_display(self) -> str:
         if self.city and self.state:

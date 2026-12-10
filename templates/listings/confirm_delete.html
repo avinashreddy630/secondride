@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Listing — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container center-card-wrap">
+    <div class="framed-panel">
+      <span class="hero-eyebrow">Confirm Deletion</span>
+      <h1>Delete "{{ listing.title }}"?</h1>
+      <p style="color: var(--color-text-muted); margin-bottom: var(--space-4);">
+        This listing will be removed from SecondRide search results and your public profile.
+      </p>
+      <form method="post" class="hero-actions">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, delete listing</button>
+        <a class="btn btn-secondary" href="{% url 'listings:my_listings' %}">Cancel</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}

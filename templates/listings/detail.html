@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% load currency humanize static %}
+
+{% block title %}{{ listing.title }} — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'core:home' %}">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'listings:browse' %}?vehicle_type={{ listing.vehicle_type }}">
+          {{ listing.get_vehicle_type_display }}s
+        </a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'listings:browse' %}?state={{ listing.state_id }}">{{ listing.state.name }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ listing.brand.name }} {{ listing.model.name }}</span>
+      </nav>
+
+      {% if is_owner %}
+        <div class="owner-action-bar">
+          <span>
+            Listing status: <strong>{{ listing.get_status_display }}</strong>
+            {% if listing.status == "active" %} · Expires {{ listing.expires_at|date:"d M Y" }}{% endif %}
+            {% if listing.is_hidden_by_reports %}
+              · <strong style="color: var(--color-danger);">Hidden pending report review</strong>
+            {% endif %}
+          </span>
+          <div class="hero-actions">
+            <a class="btn btn-secondary btn-sm" href="{% url 'listings:edit' listing.pk %}">Edit listing</a>
+            <a class="btn btn-secondary btn-sm" href="{% url 'trust:manage_documents' listing.pk %}">Private documents</a>
+            {% if listing.status != "sold" %}
+              <form method="post" action="{% url 'listings:mark_sold' listing.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm">Mark as sold</button>
+              </form>
+            {% endif %}
+            {% if listing.status == "active" or listing.status == "expired" %}
+              <form method="post" action="{% url 'listings:renew' listing.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm">Renew (+60d)</button>
+              </form>
+            {% endif %}
+            <a class="btn btn-ghost btn-sm" href="{% url 'listings:delete' listing.pk %}">Delete</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="detail-grid">
+        <div class="detail-primary">
+          <div class="gallery-card" data-gallery>
+            <div class="gallery-stage">
+              {% if images %}
+                <img
+                  src="{{ images.0.image.url }}"
+                  alt="{{ listing.title }} photo 1"
+                  class="gallery-main-img"
+                  data-gallery-main
+                >
+                {% if images|length > 1 %}
+                  <button type="button" class="gallery-nav gallery-nav--prev" data-gallery-prev aria-label="Previous photo">&lsaquo;</button>
+                  <button type="button" class="gallery-nav gallery-nav--next" data-gallery-next aria-label="Next photo">&rsaquo;</button>
+                {% endif %}
+              {% else %}
+                <div class="listing-photo-placeholder">
+                  <span class="listing-photo-type">{{ listing.get_vehicle_type_display }}</span>
+                  <p style="margin: 0;">No photos uploaded for this listing.</p>
+                </div>
+              {% endif %}
+
+              {% if listing.status == "sold" %}
+                <span class="listing-status-ribbon">Sold</span>
+              {% endif %}
+            </div>
+
+            {% if images|length > 1 %}
+              <div class="gallery-thumbs" role="list">
+                {% for img in images %}
+                  <button
+                    type="button"
+                    class="gallery-thumb-btn {% if forloop.first %}is-active{% endif %}"
+                    data-gallery-thumb
+                    data-full-src="{{ img.image.url }}"
+                    data-index="{{ forloop.counter0 }}"
+                    aria-label="View photo {{ forloop.counter }}"
+                  >
+                    <img src="{{ img.thumb_url }}" alt="{{ listing.title }} thumbnail {{ forloop.counter }}">
+                  </button>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="framed-panel detail-section-card">
+            <h2 class="section-title" style="font-size: 1.35rem; margin-bottom: var(--space-3);">Key facts</h2>
+            <dl class="facts-grid">
+              <div class="fact-item">
+                <dt>Vehicle type</dt>
+                <dd>{{ listing.get_vehicle_type_display }}</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Year</dt>
+                <dd>{{ listing.year }}</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Kilometres driven</dt>
+                <dd>{{ listing.km_driven|intcomma }} km</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Owners</dt>
+                <dd>{{ listing.get_owners_display }}</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Fuel</dt>
+                <dd>{{ listing.get_fuel_display }}</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Transmission</dt>
+                <dd>{{ listing.get_transmission_display }}</dd>
+              </div>
+              {% if listing.color %}
+                <div class="fact-item">
+                  <dt>Color</dt>
+                  <dd>{{ listing.color }}</dd>
+                </div>
+              {% endif %}
+              {% if listing.registration_state %}
+                <div class="fact-item">
+                  <dt>Registration state</dt>
+                  <dd>{{ listing.registration_state.name }} ({{ listing.registration_state.code }})</dd>
+                </div>
+              {% endif %}
+              <div class="fact-item">
+                <dt>Location</dt>
+                <dd>{{ listing.location_display }}</dd>
+              </div>
+              <div class="fact-item">
+                <dt>Posted</dt>
+                <dd>{{ listing.created_at|date:"d M Y" }} · {{ listing.views_count }} views</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="framed-panel detail-section-card">
+            <h2 class="section-title" style="font-size: 1.35rem; margin-bottom: var(--space-3);">Description</h2>
+            <div class="detail-description">
+              {{ listing.description|linebreaks }}
+            </div>
+          </div>
+        </div>
+
+        <aside class="detail-sidebar">
+          <div class="framed-panel detail-price-card">
+            <div class="detail-type-row">
+              <span class="listing-photo-type">{{ listing.get_vehicle_type_display }}</span>
+              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                {% if listing.has_verified_documents %}
+                  <span class="doc-verified-tag">Documents verified</span>
+                {% endif %}
+                {% if listing.price_negotiable %}
+                  <span class="status-pill status-pill--verified">Negotiable</span>
+                {% endif %}
+              </div>
+            </div>
+
+            <h1 class="detail-title">{{ listing.title }}</h1>
+
+            <div class="detail-price-wrap">
+              <span class="detail-price">{{ listing.price|inr }}</span>
+              <span class="listing-price-lakh">{{ listing.price|inr_lakh }}</span>
+            </div>
+
+            <p class="detail-location-line">{{ listing.location_display }}</p>
+
+            <div class="safety-strip" role="note" style="margin-top: var(--space-3); margin-bottom: var(--space-4);">
+              <span aria-hidden="true">&#9888;</span>
+              <span>{{ safety_notice }} <a href="{% url 'trust:safety_tips' %}">Safety tips</a></span>
+            </div>
+
+            <div class="detail-cta-stack">
+              {% if listing.status == "sold" %}
+                <button type="button" class="btn btn-secondary btn-block" disabled>Vehicle marked as Sold</button>
+                {% if is_review_eligible %}
+                  <a class="btn btn-primary btn-block" href="{% url 'trust:create_review' listing.pk %}">
+                    Leave a review for this seller
+                  </a>
+                {% endif %}
+              {% elif is_owner %}
+                <a class="btn btn-primary btn-block" href="{% url 'listings:edit' listing.pk %}">Edit your listing</a>
+              {% else %}
+                <form method="post" action="{% url 'chat:start' listing.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary btn-block">Chat with seller</button>
+                </form>
+              {% endif %}
+
+              <div class="detail-secondary-actions">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  data-share-listing
+                  data-share-title="{{ listing.title }}"
+                  data-share-url="{{ request.build_absolute_uri }}"
+                >
+                  Share
+                </button>
+                <a class="btn btn-ghost btn-sm" href="{% url 'listings:report' listing.pk %}">
+                  Report
+                </a>
+              </div>
+              <p class="share-feedback" data-share-feedback hidden>Link copied to clipboard.</p>
+            </div>
+          </div>
+
+          <div class="framed-panel seller-card">
+            <div class="profile-header" style="margin-bottom: var(--space-3);">
+              <div class="profile-identity">
+                {% if listing.seller.profile_photo %}
+                  <img
+                    src="{{ listing.seller.profile_photo.url }}"
+                    alt="{{ listing.seller.full_name }}"
+                    class="avatar-circle avatar-img"
+                    style="width: 56px; height: 56px; font-size: 1.2rem;"
+                  >
+                {% else %}
+                  <div
+                    class="avatar-circle"
+                    aria-hidden="true"
+                    style="width: 56px; height: 56px; font-size: 1.2rem;"
+                  >
+                    {{ listing.seller.initials }}
+                  </div>
+                {% endif %}
+
+                <div>
+                  <h2 class="seller-card-name">
+                    <a href="{% url 'accounts:seller_profile' listing.seller.pk %}">
+                      {{ listing.seller.full_name }}
+                    </a>
+                  </h2>
+                  <p class="profile-location" style="margin-bottom: 0; font-size: 0.85rem;">
+                    Member since {{ listing.seller.created_at|date:"M Y" }}
+                  </p>
+                </div>
+              </div>
+
+              {% if listing.seller.has_verified_seller_badge %}
+                {% include "partials/_verified_stamp.html" with verified=True size="sm" %}
+              {% endif %}
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: var(--space-3);">
+              Seller location: {{ listing.seller.location_display }}
+            </p>
+            <a class="btn btn-secondary btn-sm btn-block" href="{% url 'accounts:seller_profile' listing.seller.pk %}">
+              View seller profile
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      {% if similar_listings %}
+        <section class="section" style="padding-bottom: 0;">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Similar {{ listing.get_vehicle_type_display|lower }}s</h2>
+              <p class="section-subtitle">Other verified rides you might want to compare.</p>
+            </div>
+          </div>
+          <div class="card-grid">
+            {% for item in similar_listings %}
+              {% include "listings/partials/_listing_card.html" with listing=item %}
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/listings.js' %}" defer></script>
+{% endblock %}

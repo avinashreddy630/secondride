@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -12,55 +13,53 @@ from apps.core.location_cookies import (
     LOCATION_COOKIE_NAME,
     encode_location_cookie,
 )
-from apps.core.models import City
+from apps.core.models import City, State
+from apps.listings.filters import get_base_listings_queryset
+from apps.listings.models import Listing, VehicleType
 
 
 class HomeView(TemplateView):
-    """Landing page showcasing SecondRide's layout, search preview, and trust pillars."""
+    """Landing page with search bar, latest listings, browse by state/city/type, and trust pillars."""
 
     template_name = "core/home.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Placeholder sample cards for Phase 0 visual layout only (replaced by DB listings in Phase 2).
-        context["preview_listings"] = [
-            {
-                "vehicle_type": "Car",
-                "title": "2021 Maruti Suzuki Swift VXi",
-                "price": 545000,
-                "year": 2021,
-                "km_driven": "28,400 km",
-                "fuel": "Petrol",
-                "transmission": "Manual",
-                "location_hint": "Pan-India Listings",
-                "verified_seller": True,
-                "badge": "Preview",
-            },
-            {
-                "vehicle_type": "Bike",
-                "title": "2022 Royal Enfield Classic 350",
-                "price": 175000,
-                "year": 2022,
-                "km_driven": "11,200 km",
-                "fuel": "Petrol",
-                "transmission": "5-Speed",
-                "location_hint": "Verified Sellers",
-                "verified_seller": True,
-                "badge": "Preview",
-            },
-            {
-                "vehicle_type": "Car",
-                "title": "2020 Hyundai Creta SX Diesel",
-                "price": 1180000,
-                "year": 2020,
-                "km_driven": "44,900 km",
-                "fuel": "Diesel",
-                "transmission": "Automatic",
-                "location_hint": "Direct Chat Only",
-                "verified_seller": True,
-                "badge": "Preview",
-            },
-        ]
+        latest_listings = list(get_base_listings_queryset()[:6])
+
+        type_counts_raw = (
+            Listing.objects.filter(status=Listing.Status.ACTIVE)
+            .values("vehicle_type")
+            .annotate(total=Count("id"))
+        )
+        type_counts = {row["vehicle_type"]: row["total"] for row in type_counts_raw}
+
+        popular_cities = list(
+            City.objects.select_related("state")
+            .filter(is_popular=True)
+            .annotate(
+                active_count=Count(
+                    "listings",
+                    filter=Q(listings__status=Listing.Status.ACTIVE),
+                )
+            )
+            .order_by("-active_count", "name")[:12]
+        )
+
+        browse_states = list(
+            State.objects.annotate(
+                active_count=Count(
+                    "listings",
+                    filter=Q(listings__status=Listing.Status.ACTIVE),
+                )
+            ).order_by("name")
+        )
+
+        context["latest_listings"] = latest_listings
+        context["bike_count"] = type_counts.get(VehicleType.BIKE, 0)
+        context["car_count"] = type_counts.get(VehicleType.CAR, 0)
+        context["popular_cities"] = popular_cities
+        context["browse_states"] = browse_states
         return context
 
 

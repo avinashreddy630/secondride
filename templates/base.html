@@ -13,7 +13,12 @@
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body
+  {% if request.user.is_authenticated %}
+    data-user-authenticated="1"
+    data-unread-url="{% url 'chat:unread_count' %}"
+  {% endif %}
+>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   {% include "partials/_header.html" %}

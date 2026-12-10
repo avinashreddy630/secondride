@@ -1,4 +1,5 @@
 from django.urls import path
+from django.views.generic import RedirectView
 
 from .views import (
     CityListView,
@@ -17,46 +18,22 @@ urlpatterns = [
     path("location/cities/", CityListView.as_view(), name="city_list"),
     path(
         "browse/",
-        PlaceholderSectionView.as_view(
-            section_title="Browse Used Bikes & Cars",
-            section_description=(
-                "Search and filter verified used bikes and cars across all Indian states and cities."
-            ),
-            phase_label="Phase 2: Listings, search & filters",
-        ),
+        RedirectView.as_view(pattern_name="listings:browse", query_string=True),
         name="browse",
     ),
     path(
         "sell/",
-        PlaceholderSectionView.as_view(
-            section_title="Sell Your Bike or Car",
-            section_description=(
-                "Upload vehicle photos, specs, and asking price in INR. Buyers message you privately inside SecondRide."
-            ),
-            phase_label="Phase 2: Listings, search & filters",
-        ),
+        RedirectView.as_view(pattern_name="listings:create"),
         name="sell",
     ),
     path(
         "my-listings/",
-        PlaceholderSectionView.as_view(
-            section_title="My Listings",
-            section_description=(
-                "Manage your active, paused, and sold bike and car listings in one place."
-            ),
-            phase_label="Phase 2: Listings, search & filters",
-        ),
+        RedirectView.as_view(pattern_name="listings:my_listings"),
         name="my_listings",
     ),
     path(
         "messages/",
-        PlaceholderSectionView.as_view(
-            section_title="Messages",
-            section_description=(
-                "Chat privately with verified buyers and sellers without sharing phone numbers."
-            ),
-            phase_label="Phase 3: In-site private chat",
-        ),
+        RedirectView.as_view(pattern_name="chat:inbox"),
         name="messages_inbox",
     ),
     path(

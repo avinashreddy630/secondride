@@ -23,22 +23,32 @@
               <p class="profile-location">
                 {{ seller.location_display }} · Member since {{ seller.created_at|date:"F Y" }}
               </p>
-              {% if seller.is_seller_verified %}
+              {% if seller.has_verified_seller_badge %}
                 <span class="status-pill status-pill--verified">Phone Verified Seller</span>
               {% else %}
                 <span class="status-pill status-pill--pending">Verification pending</span>
               {% endif %}
+              {% if avg_rating %}
+                <span class="rating-summary-pill" aria-label="Average rating {{ avg_rating|floatformat:1 }} out of 5">
+                  ★ {{ avg_rating|floatformat:1 }} / 5 ({{ review_count }} review{{ review_count|pluralize }})
+                </span>
+              {% endif %}
             </div>
           </div>
 
-          {% if seller.is_seller_verified %}
-            {% include "partials/_verified_stamp.html" with verified=True size="md" %}
-          {% endif %}
+          <div class="seller-header-right">
+            {% if seller.has_verified_seller_badge %}
+              {% include "partials/_verified_stamp.html" with verified=True size="md" %}
+            {% endif %}
+            {% if request.user.is_authenticated and request.user.pk != seller.pk %}
+              <a class="btn btn-ghost btn-sm" href="{% url 'trust:report_user' seller.pk %}">Report user</a>
+            {% endif %}
+          </div>
         </div>
 
         <div class="safety-strip" role="note">
           <span aria-hidden="true">&#9888;</span>
-          <span>{{ safety_notice }}</span>
+          <span>{{ safety_notice }} <a href="{% url 'trust:safety_tips' %}">Read safety tips</a></span>
         </div>
       </div>
 
@@ -52,7 +62,9 @@
 
         {% if active_listings %}
           <div class="card-grid">
-            {# Populated in Phase 2 #}
+            {% for item in active_listings %}
+              {% include "listings/partials/_listing_card.html" with listing=item %}
+            {% endfor %}
           </div>
         {% else %}
           <div class="empty-state-card">
@@ -60,7 +72,67 @@
             <p style="color: var(--color-text-muted); margin-bottom: var(--space-3);">
               {{ seller.full_name }} does not have any active bike or car listings right now.
             </p>
-            <a class="btn btn-secondary btn-sm" href="{% url 'core:browse' %}">Browse all vehicles</a>
+            <a class="btn btn-secondary btn-sm" href="{% url 'listings:browse' %}">Browse all vehicles</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="section" style="padding-bottom: 0;">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Seller ratings &amp; reviews</h2>
+            <p class="section-subtitle">
+              {% if avg_rating %}
+                Average rating: <strong>{{ avg_rating|floatformat:1 }} / 5</strong> across {{ review_count }} verified transaction{{ review_count|pluralize }}.
+              {% else %}
+                No buyer reviews yet.
+              {% endif %}
+            </p>
+          </div>
+        </div>
+
+        {% if reviews %}
+          <div class="reviews-list">
+            {% for review in reviews %}
+              <article class="framed-panel review-card">
+                <div class="review-header">
+                  <div>
+                    <strong>{{ review.buyer.full_name }}</strong>
+                    <span class="review-stars" aria-label="{{ review.rating }} out of 5 stars">
+                      {% for _ in "12345" %}
+                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                      {% endfor %}
+                    </span>
+                  </div>
+                  <span class="dashboard-sub">
+                    {{ review.listing.title }} · {{ review.created_at|date:"d M Y" }}
+                  </span>
+                </div>
+
+                <p class="review-comment">{{ review.comment }}</p>
+
+                {% if review.seller_reply %}
+                  <div class="seller-reply-box">
+                    <strong>Seller reply:</strong> {{ review.seller_reply }}
+                  </div>
+                {% elif request.user.is_authenticated and request.user.pk == seller.pk %}
+                  <form method="post" action="{% url 'trust:reply_review' review.pk %}" class="review-reply-form">
+                    {% csrf_token %}
+                    <label class="sr-only" for="reply-{{ review.pk }}">Reply to review</label>
+                    <input
+                      id="reply-{{ review.pk }}"
+                      type="text"
+                      name="seller_reply"
+                      maxlength="600"
+                      class="form-control"
+                      placeholder="Write a one-time reply…"
+                      required
+                    >
+                    <button type="submit" class="btn btn-secondary btn-sm">Reply once</button>
+                  </form>
+                {% endif %}
+              </article>
+            {% endfor %}
           </div>
         {% endif %}
       </div>

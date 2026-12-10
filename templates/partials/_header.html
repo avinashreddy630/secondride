@@ -86,10 +86,18 @@
     </button>
 
     <nav id="primary-navigation" class="site-nav" data-site-nav aria-label="Primary navigation">
-      <a class="nav-link" href="{% url 'core:browse' %}">Browse</a>
+      <a class="nav-link" href="{% url 'listings:browse' %}">Browse</a>
       <a class="nav-link" href="{% url 'core:home' %}#how-it-works">How it works</a>
-      <a class="nav-link" href="{% url 'core:sell' %}">Sell a vehicle</a>
+      <a class="nav-link" href="{% url 'listings:create' %}">Sell a vehicle</a>
       {% if request.user.is_authenticated %}
+        <a class="nav-link nav-messages-link" href="{% url 'chat:inbox' %}">
+          <span>Messages</span>
+          <span
+            class="unread-badge"
+            data-unread-badge
+            {% if not unread_chat_count %}hidden{% endif %}
+          >{{ unread_chat_count }}</span>
+        </a>
         <div class="account-menu">
           <button
             type="button"
@@ -100,7 +108,7 @@
           >
             <span class="account-avatar-mini" aria-hidden="true">{{ request.user.initials }}</span>
             <span>{{ request.user.full_name|truncatechars:20 }}</span>
-            {% if request.user.is_seller_verified %}
+            {% if request.user.has_verified_seller_badge %}
               <span class="verified-dot" title="Verified Seller" aria-label="Verified Seller">&#10003;</span>
             {% endif %}
             <span aria-hidden="true">&#9662;</span>
@@ -116,14 +124,26 @@
                 <a class="account-menu-link" href="{% url 'accounts:profile' %}">My profile</a>
               </li>
               <li>
-                <a class="account-menu-link" href="{% url 'core:my_listings' %}">My listings</a>
+                <a class="account-menu-link" href="{% url 'listings:my_listings' %}">My listings</a>
               </li>
               <li>
-                <a class="account-menu-link" href="{% url 'core:messages_inbox' %}">Messages</a>
+                <a class="account-menu-link account-menu-link--split" href="{% url 'chat:inbox' %}">
+                  <span>Messages</span>
+                  <span
+                    class="unread-badge"
+                    data-unread-badge
+                    {% if not unread_chat_count %}hidden{% endif %}
+                  >{{ unread_chat_count }}</span>
+                </a>
               </li>
               <li>
                 <a class="account-menu-link" href="{% url 'core:favorites' %}">Favorites</a>
               </li>
+              {% if request.user.is_staff %}
+                <li>
+                  <a class="account-menu-link" href="{% url 'trust:admin_dashboard' %}">Trust dashboard</a>
+                </li>
+              {% endif %}
               <li class="account-menu-divider">
                 <form method="post" action="{% url 'accounts:logout' %}">
                   {% csrf_token %}

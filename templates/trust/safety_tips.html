@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Safety Tips — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container" style="max-width: 900px;">
+      <div class="framed-panel" style="max-width: none;">
+        <span class="hero-eyebrow">Trust &amp; Safety</span>
+        <h1 class="section-title">How to buy and sell safely on SecondRide</h1>
+        <p class="auth-subtitle">
+          SecondRide connects you directly with vehicle owners across India. Follow these practical
+          checks before transferring any money or handing over keys.
+        </p>
+
+        <div class="safety-strip" role="note" style="margin-bottom: var(--space-5);">
+          <span aria-hidden="true">&#9888;</span>
+          <span>{{ safety_notice }}</span>
+        </div>
+
+        <div class="trust-grid">
+          <article class="trust-card">
+            <span class="trust-badge">Rule 1</span>
+            <h3>Never pay token money in advance</h3>
+            <p>
+              Do not send advance deposits, booking fees, QR scans, or shipping charges before
+              physically seeing the bike or car and verifying the seller in person.
+            </p>
+          </article>
+
+          <article class="trust-card">
+            <span class="trust-badge">Rule 2</span>
+            <h3>Inspect documents in person</h3>
+            <p>
+              Match the chassis number and engine number on the RC against the vehicle frame, check
+              insurance validity, PUC, and pending traffic challans on Parivahan.
+            </p>
+          </article>
+
+          <article class="trust-card">
+            <span class="trust-badge">Rule 3</span>
+            <h3>Meet in safe public places</h3>
+            <p>
+              Meet during daylight at a busy fuel station, showroom, or RTO-adjacent area. Bring a
+              friend or trusted mechanic for a thorough inspection and test ride.
+            </p>
+          </article>
+
+          <article class="trust-card">
+            <span class="trust-badge">Rule 4</span>
+            <h3>Keep chat inside SecondRide</h3>
+            <p>
+              Use SecondRide chat until you are ready to meet. Report suspicious requests, fake
+              listings, or abusive behavior directly from the listing or chat thread.
+            </p>
+          </article>
+        </div>
+
+        <div class="hero-actions" style="margin-top: var(--space-5);">
+          <a class="btn btn-primary" href="{% url 'listings:browse' %}">Browse verified vehicles</a>
+          <a class="btn btn-secondary" href="{% url 'core:home' %}">Back to home</a>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

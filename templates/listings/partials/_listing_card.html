@@ -1,0 +1,58 @@
+{% load currency humanize %}
+<article class="listing-card">
+  <a href="{{ listing.get_absolute_url }}" class="listing-card-media-link" aria-label="{{ listing.title }}">
+    <div class="listing-photo-frame">
+      {% with cover=listing.cover_image %}
+        {% if cover %}
+          <img
+            src="{{ cover.thumb_url }}"
+            alt="{{ listing.title }}"
+            class="listing-card-img"
+            loading="lazy"
+          >
+        {% else %}
+          <div class="listing-photo-placeholder">
+            <span class="listing-photo-type">{{ listing.get_vehicle_type_display }}</span>
+            <p style="margin: 0; font-size: 0.9rem;">No photo uploaded</p>
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% if listing.status == "sold" %}
+        <span class="listing-status-ribbon">Sold</span>
+      {% endif %}
+
+      {% if listing.seller.has_verified_seller_badge %}
+        {% include "partials/_verified_stamp.html" with verified=True %}
+      {% endif %}
+    </div>
+  </a>
+
+  <div class="listing-body">
+    <div class="listing-price-row">
+      <span class="listing-price">{{ listing.price|inr }}</span>
+      <span class="listing-price-lakh">
+        {{ listing.price|inr_lakh }}{% if listing.price_negotiable %} · Negotiable{% endif %}
+      </span>
+    </div>
+
+    <h3 class="listing-title">
+      <a href="{{ listing.get_absolute_url }}" class="listing-title-link">{{ listing.title }}</a>
+    </h3>
+
+    <div class="listing-specs">
+      <span class="spec-chip">{{ listing.year }}</span>
+      <span class="spec-chip">{{ listing.km_driven|intcomma }} km</span>
+      <span class="spec-chip">{{ listing.get_fuel_display }}</span>
+      <span class="spec-chip">{{ listing.get_transmission_display }}</span>
+      {% if listing.has_verified_documents %}
+        <span class="doc-verified-tag">Documents verified</span>
+      {% endif %}
+    </div>
+
+    <div class="listing-meta">
+      <span>{{ listing.city.name }}, {{ listing.state.code }}</span>
+      <span>{{ listing.created_at|timesince }} ago</span>
+    </div>
+  </div>
+</article>

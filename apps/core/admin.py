@@ -13,7 +13,7 @@ class StateAdmin(admin.ModelAdmin):
 
 @admin.register(City)
 class CityAdmin(admin.ModelAdmin):
-    list_display = ("name", "state")
-    list_filter = ("state",)
+    list_display = ("name", "state", "is_popular")
+    list_filter = ("is_popular", "state")
     search_fields = ("name", "state__name")
     prepopulated_fields = {"slug": ("name",)}

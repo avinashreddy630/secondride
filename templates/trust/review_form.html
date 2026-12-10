@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Review {{ listing.seller.full_name }} — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="container auth-wrap">
+    <div class="auth-card auth-card--narrow">
+      <span class="hero-eyebrow">Verified Buyer Review</span>
+      <h1 class="auth-title">Rate {{ listing.seller.full_name }}</h1>
+      <p class="auth-subtitle">
+        Share your experience buying <strong>{{ listing.title }}</strong>. You can leave one review
+        for this transaction.
+      </p>
+
+      {% if form.non_field_errors %}
+        <div class="form-errors" role="alert">
+          {% for error in form.non_field_errors %}
+            <p style="margin: 0;">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" class="form-stack" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "partials/_form_field.html" with field=field %}
+        {% endfor %}
+
+        <div class="hero-actions">
+          <button type="submit" class="btn btn-primary">Submit review</button>
+          <a class="btn btn-ghost" href="{{ listing.get_absolute_url }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

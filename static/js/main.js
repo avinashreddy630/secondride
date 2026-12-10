@@ -109,11 +109,60 @@
     });
   }
 
+  function initNotificationsBadge() {
+    if (!document.body.dataset.userAuthenticated) return;
+    const unreadUrl = document.body.dataset.unreadUrl;
+    const updateBadges = (count) => {
+      const n = Number(count) || 0;
+      document.querySelectorAll("[data-unread-badge]").forEach((badge) => {
+        badge.textContent = String(n);
+        badge.hidden = n <= 0;
+      });
+    };
+
+    const pollUnread = async () => {
+      if (!unreadUrl) return;
+      try {
+        const res = await fetch(unreadUrl, { headers: { Accept: "application/json" } });
+        if (!res.ok) return;
+        const data = await res.json();
+        updateBadges(data.unread_count);
+      } catch (_err) {
+        // Ignore transient failure.
+      }
+    };
+
+    if ("WebSocket" in window) {
+      const scheme = window.location.protocol === "https:" ? "wss" : "ws";
+      try {
+        const ws = new WebSocket(`${scheme}://${window.location.host}/ws/notifications/`);
+        ws.addEventListener("message", (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === "unread_update") {
+              updateBadges(data.unread_count);
+            }
+          } catch (_err) {
+            // Ignore malformed frame.
+          }
+        });
+        ws.addEventListener("close", () => {
+          window.setInterval(pollUnread, 15000);
+        });
+        return;
+      } catch (_err) {
+        // Fallback to polling below.
+      }
+    }
+    window.setInterval(pollUnread, 15000);
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initMobileNav();
     initPopover("[data-location-trigger]", "[data-location-popover]");
     initPopover("[data-account-trigger]", "[data-account-popover]");
     initStateCityCascades();
     initDismissibleMessages();
+    initNotificationsBadge();
   });
 })();

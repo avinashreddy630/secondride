@@ -22,6 +22,7 @@ class City(models.Model):
     state = models.ForeignKey(State, on_delete=models.CASCADE, related_name="cities")
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=120)
+    is_popular = models.BooleanField(default=False, db_index=True)
 
     class Meta:
         ordering = ["name"]

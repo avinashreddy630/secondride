@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load currency %}
+
+{% block title %}Messages — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container" style="max-width: 920px;">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">Messages</h1>
+          <p class="section-subtitle">Private chats with verified buyers and sellers.</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{% url 'listings:browse' %}">Browse vehicles</a>
+      </div>
+
+      <nav class="status-tabs" aria-label="Filter conversations">
+        <a class="status-tab {% if filter_mode == 'all' %}is-active{% endif %}" href="?filter=all">
+          All
+        </a>
+        <a class="status-tab {% if filter_mode == 'buying' %}is-active{% endif %}" href="?filter=buying">
+          Buying
+        </a>
+        <a class="status-tab {% if filter_mode == 'selling' %}is-active{% endif %}" href="?filter=selling">
+          Selling
+        </a>
+      </nav>
+
+      {% if conversations %}
+        <div class="inbox-list">
+          {% for conv in conversations %}
+            <a class="inbox-row {% if conv.unread_count %}is-unread{% endif %}" href="{{ conv.get_absolute_url }}">
+              <div class="my-listing-thumb">
+                {% with cover=conv.listing.cover_image %}
+                  {% if cover %}
+                    <img src="{{ cover.thumb_url }}" alt="{{ conv.listing.title }}">
+                  {% else %}
+                    <span class="listing-photo-type">{{ conv.listing.get_vehicle_type_display }}</span>
+                  {% endif %}
+                {% endwith %}
+              </div>
+
+              <div class="inbox-body">
+                <div class="inbox-top">
+                  <span class="inbox-other-name">
+                    {{ conv.other_user.full_name }}
+                    {% if conv.other_user.has_verified_seller_badge %}
+                      <span class="verified-dot" title="Verified Seller" aria-label="Verified Seller">&#10003;</span>
+                    {% endif %}
+                  </span>
+                  <span class="inbox-role-pill">
+                    {% if conv.buyer_id == request.user.id %}Buying{% else %}Selling{% endif %}
+                  </span>
+                  <span class="inbox-time">{{ conv.last_message_at|timesince }} ago</span>
+                </div>
+
+                <div class="inbox-listing-line">
+                  {{ conv.listing.title }} · <strong>{{ conv.listing.price|inr }}</strong>
+                </div>
+
+                <div class="inbox-preview">
+                  {% if conv.last_message_text %}
+                    {{ conv.last_message_text|truncatechars:90 }}
+                  {% else %}
+                    No messages yet — open thread to say hello.
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="inbox-right">
+                {% if conv.unread_count %}
+                  <span class="unread-badge" aria-label="{{ conv.unread_count }} unread messages">
+                    {{ conv.unread_count }}
+                  </span>
+                {% endif %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-card">
+          <h3>No conversations yet</h3>
+          <p style="color: var(--color-text-muted); margin-bottom: var(--space-3);">
+            Open any bike or car listing and click <strong>Chat with seller</strong> to start a private conversation.
+          </p>
+          <a class="btn btn-primary btn-sm" href="{% url 'listings:browse' %}">Browse vehicles</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

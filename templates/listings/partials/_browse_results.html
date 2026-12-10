@@ -1,0 +1,58 @@
+<div class="browse-toolbar">
+  <div class="browse-count">
+    <strong>{{ total_count }}</strong> vehicle{{ total_count|pluralize }} found
+  </div>
+
+  <div class="browse-sort-wrap">
+    <label class="form-label" for="browse-sort-select" style="margin: 0;">Sort by</label>
+    <select id="browse-sort-select" name="sort" class="form-control browse-sort-select" data-browse-sort>
+      {% for value, label in sort_choices %}
+        <option value="{{ value }}" {% if current_sort == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+{% if listings %}
+  <div class="card-grid">
+    {% for listing in listings %}
+      {% include "listings/partials/_listing_card.html" with listing=listing %}
+    {% endfor %}
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Listings pagination" data-browse-pagination>
+      {% if page_obj.has_previous %}
+        <a
+          class="btn btn-secondary btn-sm"
+          href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ page_obj.previous_page_number }}"
+          data-page-link="{{ page_obj.previous_page_number }}"
+        >
+          &larr; Previous
+        </a>
+      {% endif %}
+
+      <span class="pagination-info">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+      </span>
+
+      {% if page_obj.has_next %}
+        <a
+          class="btn btn-secondary btn-sm"
+          href="?{% if base_query_string %}{{ base_query_string }}&{% endif %}page={{ page_obj.next_page_number }}"
+          data-page-link="{{ page_obj.next_page_number }}"
+        >
+          Next &rarr;
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state-card">
+    <h3>No matching vehicles found</h3>
+    <p style="color: var(--color-text-muted); margin-bottom: var(--space-3);">
+      Try broadening your price range, year, or location filters.
+    </p>
+    <a class="btn btn-secondary btn-sm" href="{% url 'listings:browse' %}">Clear all filters</a>
+  </div>
+{% endif %}

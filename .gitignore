@@ -20,6 +20,7 @@ env/
 # Django
 staticfiles/
 media/
+private_media/
 *.log
 local_settings.py
 db.sqlite3

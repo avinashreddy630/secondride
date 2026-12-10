@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% load currency static %}
+
+{% block title %}Chat with {{ other_user.full_name }} — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section" style="padding-top: var(--space-4);">
+    <div class="container" style="max-width: 920px;">
+      <div class="chat-shell">
+        <!-- Top listing summary & safety controls -->
+        <div class="chat-header-card">
+          <div class="chat-header-top">
+            <a class="btn btn-ghost btn-sm" href="{% url 'chat:inbox' %}">&larr; Inbox</a>
+
+            <div class="chat-peer-info">
+              <a href="{% url 'accounts:seller_profile' other_user.pk %}" class="chat-peer-name">
+                {{ other_user.full_name }}
+              </a>
+              {% if other_user.has_verified_seller_badge %}
+                {% include "partials/_verified_stamp.html" with verified=True size="sm" %}
+              {% endif %}
+            </div>
+
+            <div class="chat-safety-actions">
+              <form method="post" action="{% url 'chat:toggle_block' conversation.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm">
+                  {% if i_blocked_them %}Unblock user{% else %}Block user{% endif %}
+                </button>
+              </form>
+              <button type="button" class="btn btn-ghost btn-sm" data-report-toggle>
+                Report
+              </button>
+            </div>
+          </div>
+
+          <div class="chat-listing-strip">
+            <a href="{{ conversation.listing.get_absolute_url }}" class="chat-listing-thumb">
+              {% with cover=conversation.listing.cover_image %}
+                {% if cover %}
+                  <img src="{{ cover.thumb_url }}" alt="{{ conversation.listing.title }}">
+                {% else %}
+                  <span class="listing-photo-type">{{ conversation.listing.get_vehicle_type_display }}</span>
+                {% endif %}
+              {% endwith %}
+            </a>
+            <div class="chat-listing-meta">
+              <a href="{{ conversation.listing.get_absolute_url }}" class="chat-listing-title">
+                {{ conversation.listing.title }}
+              </a>
+              <div class="chat-listing-sub">
+                <strong>{{ conversation.listing.price|inr }}</strong> ·
+                {{ conversation.listing.city.name }}, {{ conversation.listing.state.name }} ·
+                <span>{{ conversation.listing.get_status_display }}</span>
+              </div>
+            </div>
+            <span class="chat-conn-pill" data-chat-status>Connecting…</span>
+          </div>
+
+          <div class="chat-report-panel" data-report-panel hidden>
+            <form method="post" action="{% url 'chat:report' conversation.pk %}" class="form-stack">
+              {% csrf_token %}
+              <div class="form-grid-2">
+                {% include "partials/_form_field.html" with field=report_form.reason %}
+                {% include "partials/_form_field.html" with field=report_form.details %}
+              </div>
+              <div class="hero-actions">
+                <button type="submit" class="btn btn-danger btn-sm">Submit report</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-report-toggle>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Messages feed -->
+        <div
+          class="chat-messages-box"
+          id="chat-messages"
+          data-chat-thread
+          data-conversation-id="{{ conversation.pk }}"
+          data-current-user-id="{{ request.user.pk }}"
+          data-last-message-id="{{ last_message_id }}"
+          data-send-url="{% url 'chat:send_message' conversation.pk %}"
+          data-poll-url="{% url 'chat:poll_messages' conversation.pk %}"
+          data-is-blocked="{% if is_blocked %}1{% else %}0{% endif %}"
+        >
+          {% if chat_messages %}
+            {% for msg in chat_messages %}
+              <div
+                class="chat-bubble-row {% if msg.sender_id == request.user.id %}is-mine{% else %}is-theirs{% endif %}"
+                data-message-id="{{ msg.id }}"
+              >
+                <div class="chat-bubble">
+                  <div class="chat-bubble-text">{{ msg.text }}</div>
+                  <div class="chat-bubble-meta">
+                    <span>{{ msg.created_at|date:"d M, g:i A" }}</span>
+                    {% if msg.sender_id == request.user.id and msg.read_at %}
+                      <span aria-label="Read">· Read</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="chat-empty-note" data-chat-empty>
+              No messages yet. Start the conversation below!
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Warnings & quick replies -->
+        <div class="chat-inline-warning" data-phone-warning hidden role="status">
+          <span aria-hidden="true">&#9888;</span>
+          <span>{{ phone_warning_text }}</span>
+        </div>
+
+        <div class="chat-inline-error" data-chat-error hidden role="alert"></div>
+
+        {% if is_blocked %}
+          <div class="chat-blocked-banner" role="alert">
+            {% if i_blocked_them %}
+              You have blocked {{ other_user.full_name }}. Unblock them above to resume messaging.
+            {% else %}
+              You cannot send messages in this conversation because the other user blocked you.
+            {% endif %}
+          </div>
+        {% else %}
+          {% if is_buyer %}
+            <div class="quick-replies" aria-label="Quick replies">
+              {% for chip in quick_replies %}
+                <button type="button" class="quick-reply-chip" data-quick-reply="{{ chip }}">
+                  {{ chip }}
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <form method="post" class="chat-composer" data-chat-form>
+            {% csrf_token %}
+            <label class="sr-only" for="chat-message-input">Type your message</label>
+            <textarea
+              id="chat-message-input"
+              name="text"
+              rows="2"
+              maxlength="2000"
+              class="form-control chat-input"
+              placeholder="Write a message about this vehicle…"
+              data-chat-input
+              required
+            ></textarea>
+            <button type="submit" class="btn btn-primary" data-chat-submit>Send</button>
+          </form>
+        {% endif %}
+
+        <!-- Safety tip footer -->
+        <div class="safety-strip" role="note" style="margin-top: 0;">
+          <span aria-hidden="true">&#9888;</span>
+          <span>{{ safety_tip }} <a href="{% url 'trust:safety_tips' %}">Read safety tips</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/chat.js' %}" defer></script>
+{% endblock %}

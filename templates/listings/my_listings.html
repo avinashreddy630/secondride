@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load currency humanize %}
+
+{% block title %}My Listings — SecondRide{% endblock %}
+
+{% block content %}
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">My listings</h1>
+          <p class="section-subtitle">Manage your bikes and cars across every status.</p>
+        </div>
+        <a class="btn btn-primary" href="{% url 'listings:create' %}">+ Post new vehicle</a>
+      </div>
+
+      <nav class="status-tabs" aria-label="Listing status tabs">
+        <a
+          class="status-tab {% if active_tab == 'active' %}is-active{% endif %}"
+          href="?status=active"
+        >
+          Active <span class="tab-count">{{ tab_counts.active }}</span>
+        </a>
+        <a
+          class="status-tab {% if active_tab == 'draft' %}is-active{% endif %}"
+          href="?status=draft"
+        >
+          Drafts <span class="tab-count">{{ tab_counts.draft }}</span>
+        </a>
+        <a
+          class="status-tab {% if active_tab == 'sold' %}is-active{% endif %}"
+          href="?status=sold"
+        >
+          Sold <span class="tab-count">{{ tab_counts.sold }}</span>
+        </a>
+        <a
+          class="status-tab {% if active_tab == 'expired' %}is-active{% endif %}"
+          href="?status=expired"
+        >
+          Expired <span class="tab-count">{{ tab_counts.expired }}</span>
+        </a>
+        <a
+          class="status-tab {% if active_tab == 'all' %}is-active{% endif %}"
+          href="?status=all"
+        >
+          All <span class="tab-count">{{ tab_counts.all }}</span>
+        </a>
+      </nav>
+
+      {% if listings %}
+        <div class="my-listings-list">
+          {% for item in listings %}
+            <article class="my-listing-row">
+              <a href="{{ item.get_absolute_url }}" class="my-listing-thumb">
+                {% with cover=item.cover_image %}
+                  {% if cover %}
+                    <img src="{{ cover.thumb_url }}" alt="{{ item.title }}">
+                  {% else %}
+                    <span class="listing-photo-type">{{ item.get_vehicle_type_display }}</span>
+                  {% endif %}
+                {% endwith %}
+              </a>
+
+              <div class="my-listing-info">
+                <div class="my-listing-top">
+                  <h2 class="my-listing-title">
+                    <a href="{{ item.get_absolute_url }}">{{ item.title }}</a>
+                  </h2>
+                  <span class="status-pill {% if item.status == 'active' %}status-pill--verified{% else %}status-pill--pending{% endif %}">
+                    {{ item.get_status_display }}
+                  </span>
+                </div>
+                <div class="my-listing-meta">
+                  <strong>{{ item.price|inr }}</strong> ·
+                  {{ item.km_driven|intcomma }} km ·
+                  {{ item.city.name }}, {{ item.state.name }} ·
+                  {{ item.views_count }} views
+                </div>
+              </div>
+
+              <div class="my-listing-actions">
+                <a class="btn btn-secondary btn-sm" href="{% url 'listings:edit' item.pk %}">Edit</a>
+                {% if item.status == "active" %}
+                  <form method="post" action="{% url 'listings:mark_sold' item.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">Mark sold</button>
+                  </form>
+                {% endif %}
+                {% if item.status == "active" or item.status == "expired" %}
+                  <form method="post" action="{% url 'listings:renew' item.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm">Renew</button>
+                  </form>
+                {% endif %}
+                <a class="btn btn-ghost btn-sm" href="{% url 'listings:delete' item.pk %}">Delete</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state-card">
+          <h3>No listings in this tab</h3>
+          <p style="color: var(--color-text-muted); margin-bottom: var(--space-3);">
+            Ready to sell a bike or car? Post your vehicle in just a few minutes.
+          </p>
+          <a class="btn btn-primary btn-sm" href="{% url 'listings:create' %}">Post a vehicle</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}
